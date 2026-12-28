@@ -1,5 +1,6 @@
-<div class="h-full w-full">
-	<div class="mt-32 mb-16 flex flex-col items-center space-y-2 align-middle">
+<div class="flex h-full w-full flex-col items-center space-y-2 align-middle">
+	<div class="mt-32 mb-16">
 		<h2 class="text-6xl">projects</h2>
 	</div>
+	<div>coming soon</div>
 </div>
