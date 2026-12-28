@@ -7,12 +7,18 @@
 	<div class="mt-32 mb-16 text-center align-middle">
 		<h2 class="text-4xl">select a tool to get started</h2>
 	</div>
-	<div class="grid grid-cols-2">
+	<div class="mb-32 grid grid-cols-2 place-items-center gap-8">
 		<ToolCard
 			icon={IconChartLine}
 			title="graph maker"
 			description="draw supply & demand graphs"
 			page="/tools/graph-maker"
+		/>
+		<ToolCard
+			icon={IconChartLine}
+			title="elasticity calc"
+			description="calculate the elasticity"
+			page="/tools/elasticity-calc"
 		/>
 	</div>
 </div>
