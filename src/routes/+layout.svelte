@@ -10,7 +10,7 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
-<div class="h-screen w-screen bg-gray-800 text-white">
+<div class="flex h-screen w-screen flex-col bg-gray-800 text-white">
 	<header
 		class="flex h-16 w-full items-center justify-between border-b-2 border-gray-500 bg-blue-950 p-4 text-3xl"
 	>
@@ -19,5 +19,7 @@
 			<a href={resolve('/about')}>about</a>
 		</div>
 	</header>
-	{@render children()}
+	<div class="flex-1 grow">
+		{@render children()}
+	</div>
 </div>
