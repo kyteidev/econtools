@@ -10,7 +10,7 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
-<div class="flex h-screen w-screen flex-col overflow-auto bg-gray-950 text-white">
+<div class="flex h-screen w-screen flex-col overflow-auto bg-gray-950 font-varela text-white">
 	<header
 		class="flex h-16 w-full items-center justify-between border-b-2 border-gray-900 p-4 text-center text-3xl"
 	>
