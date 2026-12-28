@@ -20,6 +20,9 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
+	ssr: {
+		noExternal: ['@tabler/icons-svelte']
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
