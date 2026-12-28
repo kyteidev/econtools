@@ -6,9 +6,13 @@
 	import { IconFolderUser } from '@tabler/icons-svelte';
 
 	let { children }: LayoutProps = $props();
+
+	let description: string =
+		'A collection of tools for economics: draw supply & demand graphs, calculate elasticity, and more!';
 </script>
 
 <svelte:head>
+	<meta property="description" content={description} />
 	<link rel="icon" href={favicon} />
 </svelte:head>
 <div class="flex h-screen w-screen flex-col overflow-auto bg-gray-950 font-varela text-white">

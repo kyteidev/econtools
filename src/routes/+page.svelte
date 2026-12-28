@@ -3,6 +3,9 @@
 	import { IconCalculator, IconChartLine } from '@tabler/icons-svelte';
 </script>
 
+<svelte:head>
+	<title>econtools</title>
+</svelte:head>
 <div class="flex h-full w-full flex-col items-center space-y-2">
 	<div class="mt-32 mb-16 text-center align-middle">
 		<h2 class="text-4xl">select a tool to get started</h2>
