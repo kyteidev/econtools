@@ -26,7 +26,10 @@
 		<footer
 			class="text-md h-16 w-full items-center justify-center border-t-2 border-gray-900 p-4 text-center"
 		>
-			made with ❤️ by kyteidev. source available on <a href="https://github.com/kyteidev/econtools">
+			made with ❤️ by kyteidev. source available on <a
+				class="text-blue-400 underline"
+				href="https://github.com/kyteidev/econtools"
+			>
 				github
 			</a>
 		</footer>
