@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ToolCard from '#lib/components/ui/ToolCard.svelte';
-	import { IconGraph } from '@tabler/icons-svelte';
+	import { IconChartLine } from '@tabler/icons-svelte';
 </script>
 
 <div class="flex h-full w-full flex-col items-center space-y-2">
@@ -9,7 +9,7 @@
 	</div>
 	<div class="grid grid-cols-2">
 		<ToolCard
-			icon={IconGraph}
+			icon={IconChartLine}
 			title="graph maker"
 			description="draw supply & demand graphs"
 			page="/tools/graph-maker"
