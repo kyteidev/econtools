@@ -18,7 +18,7 @@
 	</span>
 
 	<a
-		class="mt-8 rounded bg-blue-800 px-4 py-2 font-medium transition duration-200 ease-in-out hover:bg-blue-700"
+		class="mt-8 rounded bg-primary px-4 py-2 font-medium transition duration-200 ease-in-out hover:bg-primary-hover"
 		href={resolve('/')}
 	>
 		go home

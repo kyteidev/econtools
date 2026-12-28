@@ -1,6 +1,41 @@
 @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
 @import 'tailwindcss';
 
+:root {
+	/* light theme */
+	color-scheme: light;
+	--primary: var(--color-blue-200);
+	--primary-hover: var(--color-blue-300);
+	--base-100: var(--color-gray-50);
+	--base-200: var(--color-gray-100);
+	--base-300: var(--color-gray-200);
+	--base-content: var(--color-black);
+	--link: var(--color-blue-400);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		/* dark theme */
+		color-scheme: light;
+		--primary: var(--color-blue-800);
+		--primary-hover: var(--color-blue-700);
+		--base-100: var(--color-gray-800);
+		--base-200: var(--color-gray-900);
+		--base-300: var(--color-gray-950);
+		--base-content: var(--color-white);
+		--link: var(--color-blue-400);
+	}
+}
+
 @theme {
 	--font-varela: 'Varela Round', sans-serif;
+
+	/* tailwind theming */
+	--color-primary: var(--primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-base-100: var(--base-100);
+	--color-base-200: var(--base-200);
+	--color-base-300: var(--base-300);
+	--color-base-content: var(--base-content);
+	--color-link: var(--link);
 }
