@@ -3,6 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 	import { resolve } from '$app/paths';
+	import { IconFolderUser } from '@tabler/icons-svelte';
 
 	let { children }: LayoutProps = $props();
 </script>
@@ -16,7 +17,7 @@
 	>
 		<a class="inline-block text-center align-middle" href={resolve('/')}>econtools</a>
 		<div class="flex items-center">
-			<a href={resolve('/projects')}>projects</a>
+			<a href={resolve('/projects')}><IconFolderUser /></a>
 		</div>
 	</header>
 	<main class="flex min-h-0 flex-1 flex-col">
