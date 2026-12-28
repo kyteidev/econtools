@@ -1,56 +1,25 @@
-# sv
+# econtools
+a collection of tools that could be useful for students studying economics.
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
-## Creating a project
+## Why did I make this?
 
-If you're seeing this, you've probably already done this step. Congrats!
+I made this because the existing tools aren't that great in my opinion. For instance, graph makers were really buggy and did not work well. This is why I started development of econtools. I wanted to create a collection of tools that are easy to use and fit the use cases of students.
 
-```sh
-# create a new project
-npx sv create my-app
-```
 
-To recreate this project with the same configuration:
+## How to use
 
-```sh
-# recreate this project
-bun x sv@1.12.1 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:none" vitest="usages:unit,component" --install bun ./
-```
+WIP
 
-## Adding features
 
-Add features to your project with `sv add`:
+## Screenshots
 
-```sh
-npx sv add
-```
+WIP
 
-For example, to add Tailwind CSS:
 
-```sh
-npx sv add tailwindcss
-```
+## Credits
 
-## Developing
+econtools uses the following third-party assets:
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- Tabler Icons - https://tabler.io/icons
+- Varela Round font by Joe Prince - https://fonts.google.com/specimen/Varela+Round
