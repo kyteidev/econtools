@@ -14,7 +14,7 @@
 		<ToolCard
 			icon={IconChartLine}
 			title="graph maker"
-			description="draw supply & demand graphs"
+			description="draw different graphs"
 			page="/tools/graph"
 		/>
 		<ToolCard
