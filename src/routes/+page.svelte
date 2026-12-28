@@ -15,7 +15,7 @@
 			icon={IconChartLine}
 			title="graph maker"
 			description="draw supply & demand graphs"
-			page="/tools/graph-maker"
+			page="/tools/graph"
 		/>
 		<ToolCard
 			icon={IconCalculator}
