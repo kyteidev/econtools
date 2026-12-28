@@ -19,8 +19,10 @@
 			<a href={resolve('/projects')}>projects</a>
 		</div>
 	</header>
-	<main>
-		{@render children()}
+	<main class="flex min-h-0 flex-1 flex-col">
+		<div class="min-h-0 flex-1">
+			{@render children()}
+		</div>
 		<footer
 			class="text-md h-16 w-full items-center justify-center border-t-2 border-gray-900 p-4 text-center"
 		>
