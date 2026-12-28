@@ -16,7 +16,7 @@
 	>
 		<a class="inline-block text-center align-middle" href={resolve('/')}>econtools</a>
 		<div class="flex items-center">
-			<a href={resolve('/tools')}>tools</a>
+			<a href={resolve('/projects')}>projects</a>
 		</div>
 	</header>
 	<main>
