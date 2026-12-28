@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ToolCard from '#lib/components/ui/ToolCard.svelte';
-	import { IconChartLine } from '@tabler/icons-svelte';
+	import { IconCalculator, IconChartLine } from '@tabler/icons-svelte';
 </script>
 
 <div class="flex h-full w-full flex-col items-center space-y-2">
@@ -15,7 +15,7 @@
 			page="/tools/graph-maker"
 		/>
 		<ToolCard
-			icon={IconChartLine}
+			icon={IconCalculator}
 			title="elasticity calc"
 			description="calculate the elasticity"
 			page="/tools/elasticity-calc"
