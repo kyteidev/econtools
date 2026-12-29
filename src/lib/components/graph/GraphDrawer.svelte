@@ -21,6 +21,8 @@
 	import Button from '../ui/Button.svelte';
 	import Dialog from '../ui/Dialog.svelte';
 	import ColorPicker from 'svelte-awesome-color-picker';
+	import { cubicInOut } from 'svelte/easing';
+	import { scale } from 'svelte/transition';
 
 	type Tool =
 		| 'select'
@@ -417,6 +419,7 @@
 		{#if colorPaletteOpen && colorPickerOpen}
 			<div
 				class="absolute bottom-24 left-24 flex flex-col items-center justify-center rounded-xl bg-base-300 py-2"
+				transition:scale={{ start: 0.9, duration: 200, easing: cubicInOut }}
 			>
 				<div
 					style="
