@@ -76,7 +76,31 @@
 	let pastShapes = $state<Shape[][]>([]);
 	let futureShapes = $state<Shape[][]>([]);
 	let shapeId = 0;
+
+	// colors!!!!!
 	let currentColor = $state<string>('#000');
+	let colors = [
+		'#fb2c36',
+		'#ff6900',
+		'#fd9a00',
+		'#efb100',
+		'#7ccf00',
+		'#00c950',
+		'#00bc7d',
+		'#00bba7',
+		'#00b8db',
+		'#00a6f4',
+		'#2b7fff',
+		'#615fff',
+		'#8e51ff',
+		'#ad46ff',
+		'#e12afb',
+		'#f6339a',
+		'#ff2056',
+		'#62748e',
+		'#6a7282',
+		'#000000'
+	];
 
 	// cursor stuff yeah
 	const toolCursors: Partial<Record<Tool, string>> = {
@@ -301,6 +325,7 @@
 		class="relative flex flex-1 bg-base-200"
 		style="min-height: 100% - calc(var(--spacing) * 16);"
 	>
+		<!-- list of tools -->
 		<div
 			id="tools-panel"
 			class="absolute m-2 flex w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-300 p-2"
@@ -315,9 +340,35 @@
 				/>
 			{/each}
 		</div>
+
+		<!-- color switcher -->
+		<div
+			id="color-panel"
+			class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
+		>
+			<button
+				aria-label="Color picker"
+				title="Color picker"
+				class="size-16 max-h-16 min-h-16 max-w-16 min-w-16 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
+				style="background-color: {currentColor};"
+			></button>
+			<div class="grid grid-flow-col grid-rows-2 gap-2">
+				{#each colors as color (color)}
+					<button
+						aria-label={color}
+						title={color}
+						class="size-6 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
+						style="background-color: {color};"
+						onclick={() => (currentColor = color)}
+					></button>
+				{/each}
+			</div>
+		</div>
+
+		<!-- tools -->
 		<div
 			id="controls-panel"
-			class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
+			class="absolute right-2 bottom-2 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
 		>
 			<ToolButton
 				icon={IconArrowBackUp}
@@ -333,6 +384,8 @@
 			/>
 			<ToolButton icon={IconTrash} label="Delete All" action={() => (confirmingDelete = true)} />
 		</div>
+
+		<!-- graph itself -->
 		<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
 			<svg
 				class="block h-full w-full touch-none select-none {cursor}"
@@ -429,8 +482,15 @@
 								stroke-width="1"
 								stroke-dasharray="5 5"
 							/>
-							<circle cx={cursorX} cy={cursorY} r="8" fill="none" stroke="black" stroke-width="3" />
-							<circle cx={cursorX} cy={cursorY} r="2" fill="black" />
+							<circle
+								cx={cursorX}
+								cy={cursorY}
+								r="8"
+								fill="none"
+								stroke={currentColor}
+								stroke-width="3"
+							/>
+							<circle cx={cursorX} cy={cursorY} r="2" fill={currentColor} />
 						{/if}
 					</g>
 				</svg>
