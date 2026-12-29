@@ -89,6 +89,8 @@
 	let cursor = $derived(
 		panning ? 'cursor-grabbing' : (toolCursors[currentTool] ?? 'cursor-default')
 	);
+	let cursorX = $state(0);
+	let cursorY = $state(0);
 
 	const commit = () => {
 		pastShapes.push($state.snapshot(shapes));
@@ -179,6 +181,9 @@
 	};
 
 	const onpointermove = (e: SvgPointer) => {
+		// store cursor position
+		[cursorX, cursorY] = screenToGrid(screenPoint(e));
+
 		if (panning && lastPos) {
 			camera.x += e.clientX - lastPos.x;
 			camera.y += e.clientY - lastPos.y;
@@ -395,6 +400,30 @@
 								stroke-linecap="round"
 							/>
 						{/each}
+
+						<!-- other stuff like QOL stuff idk -->
+						{#if ['line', 'arrow', 'curve', 'point'].includes(currentTool) && inBounds( [cursorX, cursorY] )}
+							<line
+								x1="0"
+								y1={cursorY}
+								x2={WIDTH}
+								y2={cursorY}
+								stroke="black"
+								stroke-width="1"
+								stroke-dasharray="5 5"
+							/>
+							<line
+								x1={cursorX}
+								y1="0"
+								x2={cursorX}
+								y2={HEIGHT}
+								stroke="black"
+								stroke-width="1"
+								stroke-dasharray="5 5"
+							/>
+							<circle cx={cursorX} cy={cursorY} r="8" fill="none" stroke="black" stroke-width="3" />
+							<circle cx={cursorX} cy={cursorY} r="2" fill="black" />
+						{/if}
 					</g>
 				</svg>
 			</svg>
