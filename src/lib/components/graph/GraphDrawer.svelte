@@ -216,8 +216,24 @@
 					<rect width={WIDTH} height={HEIGHT} fill="white" />
 					<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
 
-					<line x1="60" y1={HEIGHT - 60} x2={WIDTH - 60} y2={HEIGHT - 60} stroke="black" />
-					<line x1="60" y1="60" x2="60" y2={HEIGHT - 60} stroke="black" />
+					<line
+						x1="60"
+						y1={HEIGHT - 60}
+						x2={WIDTH - 60}
+						y2={HEIGHT - 60}
+						stroke="black"
+						stroke-width="3"
+						stroke-linecap="round"
+					/>
+					<line
+						x1="60"
+						y1="60"
+						x2="60"
+						y2={HEIGHT - 60}
+						stroke="black"
+						stroke-width="3"
+						stroke-linecap="round"
+					/>
 					<text x="40" y="80">P</text>
 					<text x={WIDTH - 80} y={HEIGHT - 40}>Q</text>
 					<text x="40" y={HEIGHT - 40}>0</text>
