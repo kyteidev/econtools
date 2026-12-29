@@ -90,9 +90,9 @@
 		shapes = [];
 	};
 
-	const screenPoint = (e: SvgPointer): Point => {
+	const screenPoint = (e: MouseEvent & { currentTarget: SVGSVGElement }): Point => {
 		const box = e.currentTarget.getBoundingClientRect();
-		return [e.clientX - box.left, e.clientY - box.top];
+		return [e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2];
 	};
 
 	const screenToGrid = ([x, y]: Point): Point => {
@@ -129,9 +129,7 @@
 	const onwheel = (e: WheelEvent & { currentTarget: SVGSVGElement }) => {
 		e.preventDefault();
 
-		const box = e.currentTarget.getBoundingClientRect();
-		const x = e.clientX - box.left;
-		const y = e.clientY - box.top;
+		const [x, y] = screenPoint(e);
 
 		const zoom = Math.min(4, Math.max(0.25, camera.zoom * Math.exp(-e.deltaY * 0.002)));
 		const zoom_ratio = zoom / camera.zoom;
