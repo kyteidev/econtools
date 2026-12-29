@@ -4,6 +4,7 @@
 		IconArrowForwardUp,
 		IconArrowUpRightCircle,
 		IconHandStop,
+		IconHome,
 		IconLine,
 		IconMarquee,
 		IconPoint,
@@ -15,6 +16,8 @@
 	import ToolButton from './ToolButton.svelte';
 	import BucketDroplet from '@tabler/icons-svelte/icons/bucket-droplet';
 	import Eraser from '@tabler/icons-svelte/icons/eraser';
+	import { resolve } from '$app/paths';
+	import Button from '../ui/Button.svelte';
 
 	type Tool =
 		| 'select'
@@ -175,109 +178,149 @@
 	};
 </script>
 
-<div class="relative flex h-full w-full bg-base-200">
-	<div
-		id="tools-panel"
-		class="absolute m-2 flex w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-300 p-2"
-		style="height: calc(100% - var(--spacing) * 4)"
+<div class="flex h-full w-full flex-col">
+	<header
+		class="flex h-16 w-full items-center justify-between space-x-4 border-b-2 border-base-200 p-4 text-center"
 	>
-		{#each tools as tool (tool.type)}
-			<ToolButton
-				icon={tool.icon}
-				label={tool.label}
-				selected={currentTool === tool.type}
-				action={() => (currentTool = tool.type)}
+		<div class="flex min-w-0 flex-1 items-center space-x-2">
+			<a
+				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200"
+				href={resolve('/')}
+			>
+				<IconHome size="32" />
+			</a>
+			<input
+				id="graph-title"
+				type="text"
+				placeholder="untitled graph"
+				class="field-sizing-content max-w-full min-w-0 rounded-xl p-2 text-xl transition duration-200 ease-in-out hover:bg-base-200 focus:bg-base-200 focus:ring-2 focus:outline-none"
+				onblur={(e) => (e.currentTarget.scrollLeft = 0)}
 			/>
-		{/each}
-	</div>
+		</div>
+		<div class="text-sm">
+			<Button
+				text="Export..."
+				label="Export..."
+				classes="bg-primary hover:bg-primary-hover active:bg-primary"
+				action={() => {}}
+			/>
+		</div>
+	</header>
 	<div
-		id="controls-panel"
-		class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
+		class="relative flex flex-1 bg-base-200"
+		style="min-height: 100% - calc(var(--spacing) * 16);"
 	>
-		<ToolButton
-			icon={IconArrowBackUp}
-			label="Undo"
-			disabled={pastShapes.length === 0}
-			action={undo}
-		/>
-		<ToolButton
-			icon={IconArrowForwardUp}
-			label="Redo"
-			disabled={futureShapes.length === 0}
-			action={redo}
-		/>
-		<ToolButton icon={IconTrash} label="Delete All" action={deleteAll} />
-	</div>
-	<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
-		<svg
-			class="block h-full w-full touch-none select-none {panning
-				? 'cursor-grabbing'
-				: currentTool === 'pan'
-					? 'cursor-grab'
-					: 'cursor-default'}"
-			role="application"
-			aria-label="Graph drawing area"
-			{onpointerdown}
-			{onpointerup}
-			{onpointermove}
-			{onpointercancel}
-			{onwheel}
+		<div
+			id="tools-panel"
+			class="absolute m-2 flex w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-300 p-2"
+			style="height: calc(100% - var(--spacing) * 4)"
 		>
-			<svg x="50%" y="50%" overflow="visible">
-				<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
-					<defs>
-						<pattern id={gridId} width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
-							<path
-								class="stroke-gray-500"
-								d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
-								fill="none"
-								opacity="0.35"
-							/>
-						</pattern>
-					</defs>
-					<rect width={WIDTH} height={HEIGHT} fill="white" />
-					<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
+			{#each tools as tool (tool.type)}
+				<ToolButton
+					icon={tool.icon}
+					label={tool.label}
+					selected={currentTool === tool.type}
+					action={() => (currentTool = tool.type)}
+				/>
+			{/each}
+		</div>
+		<div
+			id="controls-panel"
+			class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
+		>
+			<ToolButton
+				icon={IconArrowBackUp}
+				label="Undo"
+				disabled={pastShapes.length === 0}
+				action={undo}
+			/>
+			<ToolButton
+				icon={IconArrowForwardUp}
+				label="Redo"
+				disabled={futureShapes.length === 0}
+				action={redo}
+			/>
+			<ToolButton icon={IconTrash} label="Delete All" action={deleteAll} />
+		</div>
+		<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
+			<svg
+				class="block h-full w-full touch-none select-none {panning
+					? 'cursor-grabbing'
+					: currentTool === 'pan'
+						? 'cursor-grab'
+						: 'cursor-default'}"
+				role="application"
+				aria-label="Graph drawing area"
+				{onpointerdown}
+				{onpointerup}
+				{onpointermove}
+				{onpointercancel}
+				{onwheel}
+			>
+				<svg x="50%" y="50%" overflow="visible">
+					<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
+						<defs>
+							<pattern
+								id={gridId}
+								width={GRID_SIZE}
+								height={GRID_SIZE}
+								patternUnits="userSpaceOnUse"
+							>
+								<path
+									class="stroke-gray-500"
+									d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
+									fill="none"
+									opacity="0.35"
+								/>
+							</pattern>
+						</defs>
+						<rect width={WIDTH} height={HEIGHT} fill="white" />
+						<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
 
-					<line
-						x1="60"
-						y1={HEIGHT - AXIS_OFFSET}
-						x2={WIDTH - AXIS_OFFSET}
-						y2={HEIGHT - AXIS_OFFSET}
-						stroke="black"
-						stroke-width={LINE_THICKNESS}
-						stroke-linecap="round"
-					/>
-					<line
-						x1={AXIS_OFFSET}
-						y1={AXIS_OFFSET}
-						x2={AXIS_OFFSET}
-						y2={HEIGHT - AXIS_OFFSET}
-						stroke="black"
-						stroke-width={LINE_THICKNESS}
-						stroke-linecap="round"
-					/>
-					<text x={AXIS_OFFSET - AXIS_LABEL_OFFSET} y={AXIS_OFFSET + AXIS_LABEL_OFFSET}>P</text>
-					<text
-						x={WIDTH - (AXIS_OFFSET + AXIS_LABEL_OFFSET)}
-						y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
-					>
-						Q
-					</text>
-					<text x={AXIS_OFFSET - AXIS_LABEL_OFFSET} y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}>
-						0
-					</text>
-
-					{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
-						<polyline
-							points={shape.points.join(' ')}
-							fill="none"
-							stroke={shape.color}
+						<line
+							x1="60"
+							y1={HEIGHT - AXIS_OFFSET}
+							x2={WIDTH - AXIS_OFFSET}
+							y2={HEIGHT - AXIS_OFFSET}
+							stroke="black"
 							stroke-width={LINE_THICKNESS}
 							stroke-linecap="round"
 						/>
-					{/each}
-				</g>
+						<line
+							x1={AXIS_OFFSET}
+							y1={AXIS_OFFSET}
+							x2={AXIS_OFFSET}
+							y2={HEIGHT - AXIS_OFFSET}
+							stroke="black"
+							stroke-width={LINE_THICKNESS}
+							stroke-linecap="round"
+						/>
+						<text x={AXIS_OFFSET - AXIS_LABEL_OFFSET} y={AXIS_OFFSET + AXIS_LABEL_OFFSET}>P</text>
+						<text
+							x={WIDTH - (AXIS_OFFSET + AXIS_LABEL_OFFSET)}
+							y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
+						>
+							Q
+						</text>
+						<text
+							x={AXIS_OFFSET - AXIS_LABEL_OFFSET}
+							y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
+						>
+							0
+						</text>
+
+						{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
+							<polyline
+								points={shape.points.join(' ')}
+								fill="none"
+								stroke={shape.color}
+								stroke-width={LINE_THICKNESS}
+								stroke-linecap="round"
+							/>
+						{/each}
+					</g>
+				</svg>
 			</svg>
-		</svg>
+		</div>
 	</div>
 </div>
