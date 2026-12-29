@@ -53,14 +53,18 @@
 	let gridId = $props.id();
 	let lastPos: { x: number; y: number } | null = null;
 
-	let panning = $state<boolean>(false);
-
+	// tool stuff
 	let currentTool = $state<Tool>('select');
+	let panning = $state<boolean>(false);
+	let drawing = $state<boolean>(false);
 
 	// shape stuff¶
 	let shapes = $state<Shape[]>([]);
+	let draftShape = $state<Shape | null>(null);
 	let pastShapes: Shape[][] = [];
 	let futureShapes: Shape[][] = [];
+	let shapeId = 0;
+	let currentColor = $state<string>('#000');
 
 	const commit = () => {
 		pastShapes.push($state.snapshot(shapes));
@@ -96,21 +100,45 @@
 	};
 
 	const screenToGrid = ([x, y]: Point): Point => {
-		return [(x - camera.x) / camera.zoom, (y - camera.y) / camera.zoom];
+		const xPos = Math.round((x - camera.x) / camera.zoom / GRID_SIZE) * GRID_SIZE;
+		const yPos = Math.round((y - camera.y) / camera.zoom / GRID_SIZE) * GRID_SIZE;
+		return [xPos, yPos];
 	};
 
 	const onpointerdown = (e: SvgPointer) => {
 		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
+		drawing = e.button === 0 && currentTool === 'line';
+		if (!panning && !drawing) return;
+
+		e.preventDefault();
+		e.currentTarget.setPointerCapture(e.pointerId);
+
 		if (panning) {
-			e.preventDefault();
-			e.currentTarget.setPointerCapture(e.pointerId);
 			lastPos = { x: e.clientX, y: e.clientY };
+		} else {
+			const drawStart = screenToGrid(screenPoint(e));
+			draftShape = {
+				id: shapeId++,
+				type: 'line',
+				points: [drawStart, drawStart],
+				color: currentColor
+			};
 		}
 	};
 
 	const onpointerup = () => {
+		if (draftShape) {
+			commit();
+			shapes.push(draftShape);
+		}
+		onpointercancel();
+	};
+
+	const onpointercancel = () => {
 		lastPos = null;
 		panning = false;
+		drawing = false;
+		draftShape = null;
 	};
 
 	const onpointermove = (e: SvgPointer) => {
@@ -118,12 +146,9 @@
 			camera.x += e.clientX - lastPos.x;
 			camera.y += e.clientY - lastPos.y;
 			lastPos = { x: e.clientX, y: e.clientY };
+		} else if (drawing && draftShape) {
+			draftShape.points[1] = screenToGrid(screenPoint(e));
 		}
-	};
-
-	const onpointercancel = () => {
-		lastPos = null;
-		panning = false;
 	};
 
 	const onwheel = (e: WheelEvent & { currentTarget: SVGSVGElement }) => {
@@ -196,6 +221,16 @@
 					<text x="40" y="80">P</text>
 					<text x={WIDTH - 80} y={HEIGHT - 40}>Q</text>
 					<text x="40" y={HEIGHT - 40}>0</text>
+
+					{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
+						<polyline
+							points={shape.points.join(' ')}
+							fill="none"
+							stroke={shape.color}
+							stroke-width="3"
+							stroke-linecap="round"
+						/>
+					{/each}
 				</g>
 			</svg>
 		</svg>
