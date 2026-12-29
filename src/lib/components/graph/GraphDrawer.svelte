@@ -129,13 +129,17 @@
 		return [xPos, yPos];
 	};
 
+	const inBounds = ([x, y]: Point): boolean => {
+		return x > 0 && x < WIDTH && y > 0 && y < HEIGHT;
+	};
+
 	const onpointerdown = (e: SvgPointer) => {
 		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
 		drawing = e.button === 0 && currentTool === 'line';
 		if (!panning && !drawing) return;
 
 		const drawStart = screenToGrid(screenPoint(e));
-		if (drawStart[0] < 0 || drawStart[0] > WIDTH || drawStart[1] < 0 || drawStart[1] > HEIGHT) {
+		if (drawing && !inBounds(drawStart)) {
 			drawing = false;
 			return;
 		}
