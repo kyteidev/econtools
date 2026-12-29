@@ -313,13 +313,13 @@
 		>
 			<ToolButton
 				icon={IconArrowBackUp}
-				label="Undo"
+				label="Undo (Ctrl/Cmd+Z)"
 				disabled={pastShapes.length === 0}
 				action={undo}
 			/>
 			<ToolButton
 				icon={IconArrowForwardUp}
-				label="Redo"
+				label="Redo (Ctrl/Cmd+Shift+Z)"
 				disabled={futureShapes.length === 0}
 				action={redo}
 			/>
