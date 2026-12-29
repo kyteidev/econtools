@@ -316,6 +316,19 @@
 		currentColor = newColor;
 		colorPickerOpen = false;
 	};
+
+	const removeColor = (color?: string) => {
+		if (colors.length === 1) return;
+
+		if (color && currentColor !== color) {
+			colors = colors.filter((c) => c !== color);
+			return;
+		}
+
+		const colorIndex = colors.indexOf(currentColor);
+		colors.splice(colorIndex, 1);
+		currentColor = colors[colorIndex - 1];
+	};
 </script>
 
 <svelte:window {onkeydown} />
@@ -392,16 +405,35 @@
 				<div class="min-w-0 overflow-hidden">
 					<div class="grid grid-flow-col grid-rows-2 gap-2 pl-2">
 						{#each colors as color (color)}
+							{const removable = $derived(currentColor === color && colors.length > 1)}
 							<button
 								aria-label={color}
 								title={color}
-								class="size-6 rounded-xl border-2 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
+								class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
 								color
 									? 'border-content'
 									: 'border-base-100'}"
 								style="background-color: {color};"
-								onclick={() => (currentColor = color)}
-							></button>
+								onclick={() => {
+									if (removable) {
+										removeColor(color);
+									} else {
+										currentColor = color;
+									}
+								}}
+								oncontextmenu={(e) => {
+									e.preventDefault();
+									removeColor(color);
+								}}
+							>
+								{#if removable}
+									<div
+										class="opacity-0 transition duration-200 ease-in-out group-hover:opacity-100"
+									>
+										<IconTrash size="12" />
+									</div>
+								{/if}
+							</button>
 						{/each}
 
 						<!-- button to add color -->
