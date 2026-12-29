@@ -77,6 +77,19 @@
 	let shapeId = 0;
 	let currentColor = $state<string>('#000');
 
+	// cursor stuff yeah
+	const toolCursors: Partial<Record<Tool, string>> = {
+		pan: 'cursor-grab',
+		line: 'cursor-crosshair',
+		arrow: 'cursor-crosshair',
+		curve: 'cursor-crosshair',
+		point: 'cursor-crosshair',
+		label: 'cursor-text'
+	};
+	let cursor = $derived(
+		panning ? 'cursor-grabbing' : (toolCursors[currentTool] ?? 'cursor-default')
+	);
+
 	const commit = () => {
 		pastShapes.push($state.snapshot(shapes));
 		futureShapes = [];
@@ -121,13 +134,18 @@
 		drawing = e.button === 0 && currentTool === 'line';
 		if (!panning && !drawing) return;
 
+		const drawStart = screenToGrid(screenPoint(e));
+		if (drawStart[0] < 0 || drawStart[0] > WIDTH || drawStart[1] < 0 || drawStart[1] > HEIGHT) {
+			drawing = false;
+			return;
+		}
+
 		e.preventDefault();
 		e.currentTarget.setPointerCapture(e.pointerId);
 
 		if (panning) {
 			lastPos = { x: e.clientX, y: e.clientY };
 		} else {
-			const drawStart = screenToGrid(screenPoint(e));
 			draftShape = {
 				id: shapeId++,
 				type: 'line',
@@ -244,11 +262,7 @@
 		</div>
 		<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
 			<svg
-				class="block h-full w-full touch-none select-none {panning
-					? 'cursor-grabbing'
-					: currentTool === 'pan'
-						? 'cursor-grab'
-						: 'cursor-default'}"
+				class="block h-full w-full touch-none select-none {cursor}"
 				role="application"
 				aria-label="Graph drawing area"
 				{onpointerdown}
