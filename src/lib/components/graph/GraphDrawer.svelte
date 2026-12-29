@@ -86,6 +86,7 @@
 	// tailwind is licensed under the MIT license, which can be found here: https://raw.githubusercontent.com/tailwindlabs/tailwindcss/refs/heads/main/LICENSE
 	// im not sure if i need to link to the license if im only taking colors but i'll still link it just in case
 	let currentColor = $state<string>('#000');
+	let colorPaletteOpen = $state(false);
 	let colors = [
 		'#fb2c36',
 		'#ff6900',
@@ -351,24 +352,36 @@
 		<!-- color switcher -->
 		<div
 			id="color-panel"
-			class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
+			class="absolute bottom-2 left-24 flex h-20 items-center overflow-hidden rounded-xl bg-base-300 p-2"
 		>
 			<button
 				aria-label="Color picker"
 				title="Color picker"
 				class="size-16 max-h-16 min-h-16 max-w-16 min-w-16 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
 				style="background-color: {currentColor};"
+				onclick={() => {
+					colorPaletteOpen = !colorPaletteOpen;
+				}}
 			></button>
-			<div class="grid grid-flow-col grid-rows-2 gap-2">
-				{#each colors as color (color)}
-					<button
-						aria-label={color}
-						title={color}
-						class="size-6 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
-						style="background-color: {color};"
-						onclick={() => (currentColor = color)}
-					></button>
-				{/each}
+			<div
+				class="grid transition-[grid-template-columns] duration-200 ease-in-out {colorPaletteOpen
+					? 'grid-cols-[1fr]'
+					: 'grid-cols-[0fr]'}"
+				inert={!colorPaletteOpen}
+			>
+				<div class="min-w-0 overflow-hidden">
+					<div class="grid grid-flow-col grid-rows-2 gap-2 pl-2">
+						{#each colors as color (color)}
+							<button
+								aria-label={color}
+								title={color}
+								class="size-6 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
+								style="background-color: {color};"
+								onclick={() => (currentColor = color)}
+							></button>
+						{/each}
+					</div>
+				</div>
 			</div>
 		</div>
 
