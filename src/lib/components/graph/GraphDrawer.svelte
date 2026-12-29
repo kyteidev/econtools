@@ -198,8 +198,33 @@
 
 		camera = { x: x - (x - camera.x) * zoom_ratio, y: y - (y - camera.y) * zoom_ratio, zoom };
 	};
+
+	const onkeydown = (e: KeyboardEvent) => {
+		if (e.ctrlKey || e.metaKey) {
+			// dont override native undo in text fields
+			if (
+				e.target instanceof Element &&
+				e.target.closest(
+					'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+				)
+			)
+				return;
+
+			const key = e.key.toLowerCase();
+
+			// undo and redo
+			if (key === 'z') {
+				if (e.shiftKey) {
+					redo();
+				} else {
+					undo();
+				}
+			}
+		}
+	};
 </script>
 
+<svelte:window {onkeydown} />
 <div class="flex h-full w-full flex-col">
 	<header
 		class="flex h-16 w-full items-center justify-between space-x-4 border-b-2 border-base-200 p-4 text-center"
