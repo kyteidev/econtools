@@ -69,8 +69,8 @@
 	// shape stuff¶
 	let shapes = $state<Shape[]>([]);
 	let draftShape = $state<Shape | null>(null);
-	let pastShapes: Shape[][] = [];
-	let futureShapes: Shape[][] = [];
+	let pastShapes = $state<Shape[][]>([]);
+	let futureShapes = $state<Shape[][]>([]);
 	let shapeId = 0;
 	let currentColor = $state<string>('#000');
 
@@ -194,8 +194,18 @@
 		id="controls-panel"
 		class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
 	>
-		<ToolButton icon={IconArrowBackUp} label="Undo" action={undo} />
-		<ToolButton icon={IconArrowForwardUp} label="Redo" action={redo} />
+		<ToolButton
+			icon={IconArrowBackUp}
+			label="Undo"
+			disabled={pastShapes.length === 0}
+			action={undo}
+		/>
+		<ToolButton
+			icon={IconArrowForwardUp}
+			label="Redo"
+			disabled={futureShapes.length === 0}
+			action={redo}
+		/>
 		<ToolButton icon={IconTrash} label="Delete All" action={deleteAll} />
 	</div>
 	<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
