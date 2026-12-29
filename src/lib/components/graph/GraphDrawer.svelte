@@ -53,15 +53,20 @@
 	const MIN_LENGTH = 5;
 	const MIN_ZOOM = 0.25;
 	const MAX_ZOOM = 4;
-	const AXIS_OFFSET = 60;
+	const AXIS_OFFSET = 100;
 	const AXIS_LABEL_OFFSET = 20;
 	const LINE_THICKNESS = 3;
 
 	// camera and grid
-	const WIDTH = 800;
-	const HEIGHT = 600;
+	const WIDTH = 1000;
+	const HEIGHT = 700;
 	const GRID_SIZE = 10;
-	let camera = $state({ x: -WIDTH / 2, y: -HEIGHT / 2, zoom: 1.0 });
+	const DEFAULT_ZOOM = 0.75;
+	let camera = $state({
+		x: (-WIDTH / 2) * DEFAULT_ZOOM,
+		y: (-HEIGHT / 2) * DEFAULT_ZOOM,
+		zoom: DEFAULT_ZOOM
+	});
 	let lastPos: { x: number; y: number } | null = null;
 
 	// tool stuff
@@ -436,7 +441,7 @@
 
 						<!-- axes -->
 						<line
-							x1="60"
+							x1={AXIS_OFFSET}
 							y1={HEIGHT - AXIS_OFFSET}
 							x2={WIDTH - AXIS_OFFSET}
 							y2={HEIGHT - AXIS_OFFSET}
