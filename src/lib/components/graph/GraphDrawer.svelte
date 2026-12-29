@@ -46,10 +46,10 @@
 	];
 
 	// camera and grid
-	const WIDTH = 900;
-	const HEIGHT = 600;
-	const GRID_SIZE = 20;
-	let camera = $state({ x: 0, y: 0, zoom: 1 });
+	const WIDTH = 600;
+	const HEIGHT = 400;
+	const GRID_SIZE = 10;
+	let camera = $state({ x: 30, y: 0, zoom: 1.0 });
 	let gridId = $props.id();
 	let lastPos: { x: number; y: number } | null = null;
 
@@ -141,7 +141,7 @@
 	<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
 		<svg
 			class="block h-full w-full touch-none select-none"
-			viewBox="-20 -20 {WIDTH} {HEIGHT}"
+			viewBox="-20 -20 {WIDTH + 40} {HEIGHT + 40}"
 			role="application"
 			aria-label="Graph drawing area"
 			{onpointerdown}
@@ -149,7 +149,7 @@
 			{onpointermove}
 			{onpointercancel}
 		>
-			<g transform="translate({camera.x} {camera.y})">
+			<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
 				<defs>
 					<pattern id={gridId} width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
 						<path
