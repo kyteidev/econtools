@@ -153,6 +153,10 @@
 		e.preventDefault();
 		e.currentTarget.setPointerCapture(e.pointerId);
 
+		if (document.activeElement instanceof HTMLElement) {
+			document.activeElement.blur();
+		}
+
 		if (panning) {
 			lastPos = { x: e.clientX, y: e.clientY };
 		} else {
