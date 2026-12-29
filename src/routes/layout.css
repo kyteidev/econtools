@@ -4,15 +4,15 @@
 :root {
 	/* light theme */
 	color-scheme: light;
-	--primary: var(--color-blue-300);
-	--primary-hover: var(--color-blue-200);
+	--primary: var(--color-blue-400);
+	--primary-hover: var(--color-blue-300);
 	--base-100: var(--color-gray-50);
 	--base-200: var(--color-gray-100);
 	--base-300: var(--color-gray-200);
 	--content: var(--color-black);
-	--error: var(--color-red-300);
-	--error-hover: var(--color-red-200);
-	--link: var(--color-blue-400);
+	--error: var(--color-red-400);
+	--error-hover: var(--color-red-300);
+	--link: var(--color-blue-500);
 }
 
 @media (prefers-color-scheme: dark) {
