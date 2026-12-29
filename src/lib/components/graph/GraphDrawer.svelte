@@ -7,6 +7,7 @@
 		IconHome,
 		IconLine,
 		IconMarquee,
+		IconPlus,
 		IconPoint,
 		IconPointer2,
 		IconTextSize,
@@ -19,6 +20,7 @@
 	import { resolve } from '$app/paths';
 	import Button from '../ui/Button.svelte';
 	import Dialog from '../ui/Dialog.svelte';
+	import ColorPicker from 'svelte-awesome-color-picker';
 
 	type Tool =
 		| 'select'
@@ -85,9 +87,11 @@
 	// the default colors are from tailwind's default color palette
 	// tailwind is licensed under the MIT license, which can be found here: https://raw.githubusercontent.com/tailwindlabs/tailwindcss/refs/heads/main/LICENSE
 	// im not sure if i need to link to the license if im only taking colors but i'll still link it just in case
-	let currentColor = $state<string>('#000');
+	let currentColor = $state<string>('#000000');
 	let colorPaletteOpen = $state(false);
-	let colors = [
+	let colorPickerOpen = $state(false);
+	let newColor = $state('#000000');
+	let colors = $state([
 		'#fb2c36',
 		'#ff6900',
 		'#fd9a00',
@@ -107,7 +111,7 @@
 		'#ff2056',
 		'#62748e',
 		'#000000'
-	];
+	]);
 
 	// cursor stuff yeah
 	const toolCursors: Partial<Record<Tool, string>> = {
@@ -297,6 +301,19 @@
 			}
 		}
 	};
+
+	const addColor = () => {
+		newColor = currentColor;
+		colorPickerOpen = !colorPickerOpen;
+	};
+
+	const confirmColor = () => {
+		if (colors.includes(newColor)) return;
+
+		colors.push(newColor);
+		currentColor = newColor;
+		colorPickerOpen = false;
+	};
 </script>
 
 <svelte:window {onkeydown} />
@@ -328,6 +345,8 @@
 			/>
 		</div>
 	</header>
+
+	<!-- main area -->
 	<div
 		class="relative flex flex-1 bg-base-200"
 		style="min-height: 100% - calc(var(--spacing) * 16);"
@@ -379,10 +398,56 @@
 								onclick={() => (currentColor = color)}
 							></button>
 						{/each}
+
+						<!-- button to add color -->
+						<button
+							aria-label="New color"
+							title="New color..."
+							class="flex size-6 items-center justify-center rounded-xl border-2 border-base-100 bg-base-100 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
+							onclick={addColor}
+						>
+							<IconPlus />
+						</button>
 					</div>
 				</div>
 			</div>
 		</div>
+
+		<!-- color picker (needs to be absolute positioned) -->
+		{#if colorPaletteOpen && colorPickerOpen}
+			<div
+				class="absolute bottom-24 left-24 flex flex-col items-center justify-center rounded-xl bg-base-300 py-2"
+			>
+				<div
+					style="
+						--cp-bg-color: var(--color-base-200);
+						--cp-border-color: var(--color-base-200);
+						--cp-text-color: var(--color-content);
+						--cp-input-color: var(--color-base-100);
+						--cp-button-hover-color: var(--color-base-50);
+						--focus-color: var(--color-content);
+					"
+				>
+					<ColorPicker bind:hex={newColor} isDialog={false} isAlpha={false} />
+				</div>
+				<div class="flex w-full gap-2 px-2">
+					<Button
+						classes="w-full"
+						text="cancel"
+						label="Cancel"
+						action={() => {
+							colorPickerOpen = false;
+						}}
+					/>
+					<Button
+						classes="w-full bg-primary hover:bg-primary-hover"
+						text="add color"
+						label="Add color"
+						action={confirmColor}
+					/>
+				</div>
+			</div>
+		{/if}
 
 		<!-- tools -->
 		<div
