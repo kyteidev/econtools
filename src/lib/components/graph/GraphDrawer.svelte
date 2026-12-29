@@ -45,6 +45,14 @@
 		{ type: 'shade', label: 'Shade', icon: BucketDroplet }
 	];
 
+	// settings
+	const MIN_LENGTH = 5;
+	const MIN_ZOOM = 0.25;
+	const MAX_ZOOM = 4;
+	const AXIS_OFFSET = 60;
+	const AXIS_LABEL_OFFSET = 20;
+	const LINE_THICKNESS = 3;
+
 	// camera and grid
 	const WIDTH = 800;
 	const HEIGHT = 600;
@@ -130,7 +138,7 @@
 		if (draftShape) {
 			const [[x1, y1], [x2, y2]] = draftShape.points;
 			const shapeLength = Math.hypot(x2 - x1, y2 - y1);
-			if (shapeLength >= 5) {
+			if (shapeLength >= MIN_LENGTH) {
 				commit();
 				shapes.push(draftShape);
 			}
@@ -160,7 +168,7 @@
 
 		const [x, y] = screenPoint(e);
 
-		const zoom = Math.min(4, Math.max(0.25, camera.zoom * Math.exp(-e.deltaY * 0.002)));
+		const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, camera.zoom * Math.exp(-e.deltaY * 0.002)));
 		const zoom_ratio = zoom / camera.zoom;
 
 		camera = { x: x - (x - camera.x) * zoom_ratio, y: y - (y - camera.y) * zoom_ratio, zoom };
@@ -222,32 +230,39 @@
 
 					<line
 						x1="60"
-						y1={HEIGHT - 60}
-						x2={WIDTH - 60}
-						y2={HEIGHT - 60}
+						y1={HEIGHT - AXIS_OFFSET}
+						x2={WIDTH - AXIS_OFFSET}
+						y2={HEIGHT - AXIS_OFFSET}
 						stroke="black"
-						stroke-width="3"
+						stroke-width={LINE_THICKNESS}
 						stroke-linecap="round"
 					/>
 					<line
-						x1="60"
-						y1="60"
-						x2="60"
-						y2={HEIGHT - 60}
+						x1={AXIS_OFFSET}
+						y1={AXIS_OFFSET}
+						x2={AXIS_OFFSET}
+						y2={HEIGHT - AXIS_OFFSET}
 						stroke="black"
-						stroke-width="3"
+						stroke-width={LINE_THICKNESS}
 						stroke-linecap="round"
 					/>
-					<text x="40" y="80">P</text>
-					<text x={WIDTH - 80} y={HEIGHT - 40}>Q</text>
-					<text x="40" y={HEIGHT - 40}>0</text>
+					<text x={AXIS_OFFSET - AXIS_LABEL_OFFSET} y={AXIS_OFFSET + AXIS_LABEL_OFFSET}>P</text>
+					<text
+						x={WIDTH - (AXIS_OFFSET + AXIS_LABEL_OFFSET)}
+						y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
+					>
+						Q
+					</text>
+					<text x={AXIS_OFFSET - AXIS_LABEL_OFFSET} y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}>
+						0
+					</text>
 
 					{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
 						<polyline
 							points={shape.points.join(' ')}
 							fill="none"
 							stroke={shape.color}
-							stroke-width="3"
+							stroke-width={LINE_THICKNESS}
 							stroke-linecap="round"
 						/>
 					{/each}
