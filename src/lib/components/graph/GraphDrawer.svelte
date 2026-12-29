@@ -3,6 +3,7 @@
 		IconArrowBackUp,
 		IconArrowForwardUp,
 		IconArrowUpRightCircle,
+		IconHandStop,
 		IconLine,
 		IconMarquee,
 		IconPoint,
@@ -16,12 +17,24 @@
 	import Eraser from '@tabler/icons-svelte/icons/eraser';
 
 	type Tool =
-		'select' | 'erase' | 'marquee' | 'line' | 'arrow' | 'curve' | 'point' | 'label' | 'shade';
+		| 'select'
+		| 'pan'
+		| 'erase'
+		| 'marquee'
+		| 'line'
+		| 'arrow'
+		| 'curve'
+		| 'point'
+		| 'label'
+		| 'shade';
 	type Point = [x: number, y: number];
-	type Shape = { type: 'line'; points: Point[]; color: string };
+	type Shape = { id: number; type: 'line'; points: Point[]; color: string };
+
+	type SvgPointer = PointerEvent & { currentTarget: SVGSVGElement };
 
 	const tools: { type: Tool; label: string; icon: typeof IconLine }[] = [
 		{ type: 'select', label: 'Select', icon: IconPointer2 },
+		{ type: 'pan', label: 'Pan', icon: IconHandStop },
 		{ type: 'erase', label: 'Erase', icon: Eraser },
 		{ type: 'marquee', label: 'Marquee', icon: IconMarquee },
 		{ type: 'line', label: 'Line', icon: IconLine },
@@ -32,7 +45,18 @@
 		{ type: 'shade', label: 'Shade', icon: BucketDroplet }
 	];
 
+	// camera and grid
+	const SIZE = 500;
+	const GRID_SIZE = 25;
+	let camera = $state({ x: 40, y: 40, zoom: 1 });
+	let gridId = $props.id();
+	let lastPos: { x: number; y: number } | null = null;
+
+	let panning: boolean = false;
+
 	let currentTool = $state<Tool>('line');
+
+	// shape stuff¶
 	let shapes = $state<Shape[]>([]);
 	let pastShapes: Shape[][] = [];
 	let futureShapes: Shape[][] = [];
@@ -64,6 +88,30 @@
 		commit();
 		shapes = [];
 	};
+
+	const onpointerdown = (e: SvgPointer) => {
+		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
+		if (panning) {
+			e.preventDefault();
+			e.currentTarget.setPointerCapture(e.pointerId);
+			lastPos = { x: e.clientX, y: e.clientY };
+		}
+	};
+
+	const onpointerup = () => {
+		lastPos = null;
+		panning = false;
+	};
+
+	const onpointermove = (e: SvgPointer) => {
+		if (panning && lastPos) {
+			camera.x += e.clientX - lastPos.x;
+			camera.y += e.clientY - lastPos.y;
+			lastPos = { x: e.clientX, y: e.clientY };
+		}
+	};
+
+	const onpointercancel = () => {};
 </script>
 
 <div class="relative flex h-full w-full bg-base-200 p-2">
@@ -88,5 +136,31 @@
 		<ToolButton icon={IconArrowForwardUp} label="Redo" action={redo} />
 		<ToolButton icon={IconTrash} label="Delete All" action={deleteAll} />
 	</div>
-	<div id="graph-panel" class="h-full flex-1 bg-base-200"></div>
+	<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
+		<svg
+			class="block h-full w-full touch-none select-none"
+			viewBox="-20 -20 {SIZE + 40} {SIZE + 40}"
+			role="application"
+			aria-label="Graph drawing area"
+			{onpointerdown}
+			{onpointerup}
+			{onpointermove}
+			{onpointercancel}
+		>
+			<g transform="translate({camera.x} {camera.y})">
+				<defs>
+					<pattern id={gridId} width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
+						<path
+							class="stroke-gray-500"
+							d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
+							fill="none"
+							opacity="0.35"
+						/>
+					</pattern>
+				</defs>
+				<rect width={SIZE} height={SIZE} fill="white" />
+				<rect width={SIZE} height={SIZE} fill="url(#{gridId})" />
+			</g>
+		</svg>
+	</div>
 </div>
