@@ -53,7 +53,7 @@
 	let gridId = $props.id();
 	let lastPos: { x: number; y: number } | null = null;
 
-	let panning: boolean = false;
+	let panning = $state<boolean>(false);
 
 	let currentTool = $state<Tool>('select');
 
@@ -156,7 +156,11 @@
 	</div>
 	<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
 		<svg
-			class="block h-full w-full touch-none select-none"
+			class="block h-full w-full touch-none select-none {panning
+				? 'cursor-grabbing'
+				: currentTool === 'pan'
+					? 'cursor-grab'
+					: 'cursor-default'}"
 			role="application"
 			aria-label="Graph drawing area"
 			{onpointerdown}
