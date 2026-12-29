@@ -333,6 +333,7 @@
 			>
 				<svg x="50%" y="50%" overflow="visible">
 					<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
+						<!-- grid pattern -->
 						<defs>
 							<pattern
 								id={gridId}
@@ -351,6 +352,7 @@
 						<rect width={WIDTH} height={HEIGHT} fill="white" />
 						<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
 
+						<!-- axes -->
 						<line
 							x1="60"
 							y1={HEIGHT - AXIS_OFFSET}
@@ -383,6 +385,7 @@
 							0
 						</text>
 
+						<!-- shape rendering -->
 						{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
 							<polyline
 								points={shape.points.join(' ')}
