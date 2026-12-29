@@ -36,16 +36,16 @@
 	type SvgPointer = PointerEvent & { currentTarget: SVGSVGElement };
 
 	const tools: { type: Tool; label: string; icon: typeof IconLine }[] = [
-		{ type: 'select', label: 'Select', icon: IconPointer2 },
-		{ type: 'pan', label: 'Pan', icon: IconHandStop },
-		{ type: 'erase', label: 'Erase', icon: Eraser },
-		{ type: 'marquee', label: 'Marquee', icon: IconMarquee },
-		{ type: 'line', label: 'Line', icon: IconLine },
-		{ type: 'arrow', label: 'Arrow', icon: IconArrowUpRightCircle },
-		{ type: 'curve', label: 'Curve', icon: IconVectorSpline },
-		{ type: 'point', label: 'Point', icon: IconPoint },
-		{ type: 'label', label: 'Label', icon: IconTextSize },
-		{ type: 'shade', label: 'Shade', icon: BucketDroplet }
+		{ type: 'select', label: 'Select (S)', icon: IconPointer2 },
+		{ type: 'pan', label: 'Pan (G)', icon: IconHandStop },
+		{ type: 'erase', label: 'Erase (E)', icon: Eraser },
+		{ type: 'marquee', label: 'Marquee (M)', icon: IconMarquee },
+		{ type: 'line', label: 'Line (L)', icon: IconLine },
+		{ type: 'arrow', label: 'Arrow (A)', icon: IconArrowUpRightCircle },
+		{ type: 'curve', label: 'Curve (C)', icon: IconVectorSpline },
+		{ type: 'point', label: 'Point (P)', icon: IconPoint },
+		{ type: 'label', label: 'Label (T)', icon: IconTextSize },
+		{ type: 'shade', label: 'Shade (F)', icon: BucketDroplet }
 	];
 
 	// settings
@@ -200,18 +200,15 @@
 	};
 
 	const onkeydown = (e: KeyboardEvent) => {
+		// dont trigger shortcuts in text fields
+		if (
+			e.target instanceof Element &&
+			e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
+		)
+			return;
+
+		const key = e.key.toLowerCase();
 		if (e.ctrlKey || e.metaKey) {
-			// dont override native undo in text fields
-			if (
-				e.target instanceof Element &&
-				e.target.closest(
-					'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
-				)
-			)
-				return;
-
-			const key = e.key.toLowerCase();
-
 			// undo and redo
 			if (key === 'z') {
 				if (e.shiftKey) {
@@ -219,6 +216,40 @@
 				} else {
 					undo();
 				}
+			}
+		} else {
+			// for quickly selecting a tool
+			switch (key) {
+				case 's':
+					currentTool = 'select';
+					break;
+				case 'g':
+					currentTool = 'pan';
+					break;
+				case 'e':
+					currentTool = 'erase';
+					break;
+				case 'm':
+					currentTool = 'marquee';
+					break;
+				case 'l':
+					currentTool = 'line';
+					break;
+				case 'a':
+					currentTool = 'arrow';
+					break;
+				case 'c':
+					currentTool = 'curve';
+					break;
+				case 'p':
+					currentTool = 'point';
+					break;
+				case 't':
+					currentTool = 'label';
+					break;
+				case 'f':
+					currentTool = 'shade';
+					break;
 			}
 		}
 	};
