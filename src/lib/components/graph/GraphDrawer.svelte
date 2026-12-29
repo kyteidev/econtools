@@ -395,7 +395,10 @@
 							<button
 								aria-label={color}
 								title={color}
-								class="size-6 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
+								class="size-6 rounded-xl border-2 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
+								color
+									? 'border-content'
+									: 'border-base-100'}"
 								style="background-color: {color};"
 								onclick={() => (currentColor = color)}
 							></button>
