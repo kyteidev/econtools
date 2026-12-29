@@ -62,7 +62,6 @@
 	const HEIGHT = 600;
 	const GRID_SIZE = 10;
 	let camera = $state({ x: -WIDTH / 2, y: -HEIGHT / 2, zoom: 1.0 });
-	let gridId = $props.id();
 	let lastPos: { x: number; y: number } | null = null;
 
 	// tool stuff
@@ -405,7 +404,7 @@
 						<!-- grid pattern -->
 						<defs>
 							<pattern
-								id={gridId}
+								id="grid-small"
 								width={GRID_SIZE}
 								height={GRID_SIZE}
 								patternUnits="userSpaceOnUse"
@@ -414,12 +413,26 @@
 									class="stroke-gray-500"
 									d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
 									fill="none"
-									opacity="0.35"
+									opacity="0.25"
+								/>
+							</pattern>
+							<pattern
+								id="grid-big"
+								width={GRID_SIZE * 5}
+								height={GRID_SIZE * 5}
+								patternUnits="userSpaceOnUse"
+							>
+								<path
+									class="stroke-black"
+									d="M {GRID_SIZE * 5} 0 H 0 V {GRID_SIZE * 5}"
+									fill="none"
+									opacity="0.5"
 								/>
 							</pattern>
 						</defs>
 						<rect width={WIDTH} height={HEIGHT} fill="white" />
-						<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
+						<rect width={WIDTH} height={HEIGHT} fill="url(#grid-big)" />
+						<rect width={WIDTH} height={HEIGHT} fill="url(#grid-small)" />
 
 						<!-- axes -->
 						<line
