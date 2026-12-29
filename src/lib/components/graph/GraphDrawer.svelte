@@ -54,7 +54,7 @@
 
 	let panning: boolean = false;
 
-	let currentTool = $state<Tool>('line');
+	let currentTool = $state<Tool>('select');
 
 	// shape stuff¶
 	let shapes = $state<Shape[]>([]);
@@ -114,10 +114,11 @@
 	const onpointercancel = () => {};
 </script>
 
-<div class="relative flex h-full w-full bg-base-200 p-2">
+<div class="relative flex h-full w-full bg-base-200">
 	<div
 		id="tools-panel"
-		class="ml-1 flex h-full w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-300 p-2"
+		class="absolute m-2 flex w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-300 p-2"
+		style="height: calc(100% - var(--spacing) * 4)"
 	>
 		{#each tools as tool (tool.type)}
 			<ToolButton
@@ -130,7 +131,7 @@
 	</div>
 	<div
 		id="controls-panel"
-		class="absolute bottom-2 left-26 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
+		class="absolute bottom-2 left-24 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
 	>
 		<ToolButton icon={IconArrowBackUp} label="Undo" action={undo} />
 		<ToolButton icon={IconArrowForwardUp} label="Redo" action={redo} />
