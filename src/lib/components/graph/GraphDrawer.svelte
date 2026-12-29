@@ -78,6 +78,9 @@
 	let shapeId = 0;
 
 	// colors!!!!!
+	// the default colors are from tailwind's default color palette
+	// tailwind is licensed under the MIT license, which can be found here: https://raw.githubusercontent.com/tailwindlabs/tailwindcss/refs/heads/main/LICENSE
+	// im not sure if i need to link to the license if im only taking colors but i'll still link it just in case
 	let currentColor = $state<string>('#000');
 	let colors = [
 		'#fb2c36',
