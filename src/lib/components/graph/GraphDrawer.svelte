@@ -46,10 +46,10 @@
 	];
 
 	// camera and grid
-	const WIDTH = 600;
-	const HEIGHT = 400;
+	const WIDTH = 800;
+	const HEIGHT = 600;
 	const GRID_SIZE = 10;
-	let camera = $state({ x: 30, y: 0, zoom: 1.0 });
+	let camera = $state({ x: 400, y: 80, zoom: 1.0 });
 	let gridId = $props.id();
 	let lastPos: { x: number; y: number } | null = null;
 
@@ -113,6 +113,19 @@
 	};
 
 	const onpointercancel = () => {};
+
+	const onwheel = (e: WheelEvent & { currentTarget: SVGSVGElement }) => {
+		e.preventDefault();
+
+		const box = e.currentTarget.getBoundingClientRect();
+		const x = e.clientX - box.left;
+		const y = e.clientY - box.top;
+
+		const zoom = Math.min(4, Math.max(0.25, camera.zoom * Math.exp(-e.deltaY * 0.002)));
+		const zoom_ratio = zoom / camera.zoom;
+
+		camera = { x: x - (x - camera.x) * zoom_ratio, y: y - (y - camera.y) * zoom_ratio, zoom };
+	};
 </script>
 
 <div class="relative flex h-full w-full bg-base-200">
@@ -141,13 +154,13 @@
 	<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
 		<svg
 			class="block h-full w-full touch-none select-none"
-			viewBox="-20 -20 {WIDTH + 40} {HEIGHT + 40}"
 			role="application"
 			aria-label="Graph drawing area"
 			{onpointerdown}
 			{onpointerup}
 			{onpointermove}
 			{onpointercancel}
+			{onwheel}
 		>
 			<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
 				<defs>
