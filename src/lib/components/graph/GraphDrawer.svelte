@@ -49,7 +49,7 @@
 	const WIDTH = 800;
 	const HEIGHT = 600;
 	const GRID_SIZE = 10;
-	let camera = $state({ x: 400, y: 80, zoom: 1.0 });
+	let camera = $state({ x: -WIDTH / 2, y: -HEIGHT / 2, zoom: 1.0 });
 	let gridId = $props.id();
 	let lastPos: { x: number; y: number } | null = null;
 
@@ -178,26 +178,28 @@
 			{onpointercancel}
 			{onwheel}
 		>
-			<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
-				<defs>
-					<pattern id={gridId} width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
-						<path
-							class="stroke-gray-500"
-							d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
-							fill="none"
-							opacity="0.35"
-						/>
-					</pattern>
-				</defs>
-				<rect width={WIDTH} height={HEIGHT} fill="white" />
-				<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
+			<svg x="50%" y="50%" overflow="visible">
+				<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
+					<defs>
+						<pattern id={gridId} width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
+							<path
+								class="stroke-gray-500"
+								d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
+								fill="none"
+								opacity="0.35"
+							/>
+						</pattern>
+					</defs>
+					<rect width={WIDTH} height={HEIGHT} fill="white" />
+					<rect width={WIDTH} height={HEIGHT} fill="url(#{gridId})" />
 
-				<line x1="60" y1={HEIGHT - 60} x2={WIDTH - 60} y2={HEIGHT - 60} stroke="black" />
-				<line x1="60" y1="60" x2="60" y2={HEIGHT - 60} stroke="black" />
-				<text x="40" y="80">P</text>
-				<text x={WIDTH - 80} y={HEIGHT - 40}>Q</text>
-				<text x="40" y={HEIGHT - 40}>0</text>
-			</g>
+					<line x1="60" y1={HEIGHT - 60} x2={WIDTH - 60} y2={HEIGHT - 60} stroke="black" />
+					<line x1="60" y1="60" x2="60" y2={HEIGHT - 60} stroke="black" />
+					<text x="40" y="80">P</text>
+					<text x={WIDTH - 80} y={HEIGHT - 40}>Q</text>
+					<text x="40" y={HEIGHT - 40}>0</text>
+				</g>
+			</svg>
 		</svg>
 	</div>
 </div>
