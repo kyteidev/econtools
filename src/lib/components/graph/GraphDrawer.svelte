@@ -128,8 +128,12 @@
 
 	const onpointerup = () => {
 		if (draftShape) {
-			commit();
-			shapes.push(draftShape);
+			const [[x1, y1], [x2, y2]] = draftShape.points;
+			const shapeLength = Math.hypot(x2 - x1, y2 - y1);
+			if (shapeLength >= 5) {
+				commit();
+				shapes.push(draftShape);
+			}
 		}
 		onpointercancel();
 	};
