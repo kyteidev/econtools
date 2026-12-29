@@ -18,6 +18,7 @@
 	import Eraser from '@tabler/icons-svelte/icons/eraser';
 	import { resolve } from '$app/paths';
 	import Button from '../ui/Button.svelte';
+	import Dialog from '../ui/Dialog.svelte';
 
 	type Tool =
 		| 'select'
@@ -91,6 +92,9 @@
 	);
 	let cursorX = $state(0);
 	let cursorY = $state(0);
+
+	// states for dialogs
+	let confirmingDelete = $state(false);
 
 	const commit = () => {
 		pastShapes.push($state.snapshot(shapes));
@@ -323,7 +327,7 @@
 				disabled={futureShapes.length === 0}
 				action={redo}
 			/>
-			<ToolButton icon={IconTrash} label="Delete All" action={deleteAll} />
+			<ToolButton icon={IconTrash} label="Delete All" action={() => (confirmingDelete = true)} />
 		</div>
 		<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
 			<svg
@@ -430,3 +434,11 @@
 		</div>
 	</div>
 </div>
+
+<Dialog
+	bind:open={confirmingDelete}
+	title="Are you sure you want to delete everything?"
+	okText="Delete"
+	okColor="bg-error hover:bg-error-hover"
+	okAction={deleteAll}
+/>

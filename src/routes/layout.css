@@ -4,12 +4,14 @@
 :root {
 	/* light theme */
 	color-scheme: light;
-	--primary: var(--color-blue-200);
-	--primary-hover: var(--color-blue-300);
+	--primary: var(--color-blue-300);
+	--primary-hover: var(--color-blue-200);
 	--base-100: var(--color-gray-50);
 	--base-200: var(--color-gray-100);
 	--base-300: var(--color-gray-200);
-	--base-content: var(--color-black);
+	--content: var(--color-black);
+	--error: var(--color-red-300);
+	--error-hover: var(--color-red-200);
 	--link: var(--color-blue-400);
 }
 
@@ -22,7 +24,9 @@
 		--base-100: var(--color-gray-800);
 		--base-200: var(--color-gray-900);
 		--base-300: var(--color-gray-950);
-		--base-content: var(--color-white);
+		--content: var(--color-white);
+		--error: var(--color-red-800);
+		--error-hover: var(--color-red-700);
 		--link: var(--color-blue-400);
 	}
 }
@@ -36,6 +40,8 @@
 	--color-base-100: var(--base-100);
 	--color-base-200: var(--base-200);
 	--color-base-300: var(--base-300);
-	--color-base-content: var(--base-content);
+	--color-content: var(--content);
+	--color-error: var(--error);
+	--color-error-hover: var(--error-hover);
 	--color-link: var(--link);
 }

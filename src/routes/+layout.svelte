@@ -13,6 +13,6 @@
 	<meta property="description" content={description} />
 	<link rel="icon" href={favicon} />
 </svelte:head>
-<div class="h-screen w-screen overflow-auto bg-base-300 font-varela text-base-content">
+<div class="h-screen w-screen overflow-auto bg-base-300 font-varela text-content">
 	{@render children()}
 </div>
