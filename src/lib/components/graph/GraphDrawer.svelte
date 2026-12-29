@@ -112,7 +112,10 @@
 		}
 	};
 
-	const onpointercancel = () => {};
+	const onpointercancel = () => {
+		lastPos = null;
+		panning = false;
+	};
 
 	const onwheel = (e: WheelEvent & { currentTarget: SVGSVGElement }) => {
 		e.preventDefault();
