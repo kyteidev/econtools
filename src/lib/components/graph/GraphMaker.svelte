@@ -253,7 +253,8 @@
 			camera.y += e.clientY - lastPos.y;
 			lastPos = { x: e.clientX, y: e.clientY };
 		} else if (drawing && draftShape) {
-			draftShape.points[1] = screenToGrid(screenPoint(e));
+			const [x, y] = screenToGrid(screenPoint(e));
+			draftShape.points[1] = [Math.max(0, Math.min(WIDTH, x)), Math.max(0, Math.min(HEIGHT, y))];
 		}
 	};
 
