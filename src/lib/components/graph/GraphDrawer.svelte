@@ -353,7 +353,7 @@
 		</div>
 		<div class="text-sm">
 			<Button
-				text="Export..."
+				text="export..."
 				label="Export..."
 				classes="bg-primary hover:bg-primary-hover active:bg-primary"
 				action={() => {}}
