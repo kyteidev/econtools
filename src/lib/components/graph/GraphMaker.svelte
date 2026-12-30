@@ -396,7 +396,7 @@
 	<!-- main area -->
 	<div
 		class="relative flex flex-1 bg-base-300"
-		style="min-height: 100% - calc(var(--spacing) * 16);"
+		style="min-height: calc(100% - var(--spacing) * 16);"
 	>
 		<!-- quick settings panel -->
 		{#if quickSettingsOpen}
