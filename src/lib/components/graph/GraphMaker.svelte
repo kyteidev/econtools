@@ -568,12 +568,12 @@
 							<circle
 								cx={cursorX}
 								cy={cursorY}
-								r="8"
+								r={9 / camera.zoom}
 								fill="none"
 								stroke={currentColor}
-								stroke-width="3"
+								stroke-width={3 / camera.zoom}
 							/>
-							<circle cx={cursorX} cy={cursorY} r="2" fill={currentColor} />
+							<circle cx={cursorX} cy={cursorY} r={3 / camera.zoom} fill={currentColor} />
 						{/if}
 					</g>
 				</svg>
