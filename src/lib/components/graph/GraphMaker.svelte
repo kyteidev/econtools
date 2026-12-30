@@ -390,8 +390,10 @@
 			<button
 				aria-label="Color picker"
 				title="Color picker"
-				class="size-16 max-h-16 min-h-16 max-w-16 min-w-16 rounded-xl border-2 border-base-100 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
-				style="background-color: {currentColor};"
+				class="size-16 max-h-16 min-h-16 max-w-16 min-w-16 rounded-xl border-2 border-base-100 p-2 hover:cursor-pointer hover:border-content active:border-base-100 {!colorPickerOpen
+					? 'transition duration-200 ease-in-out'
+					: ''}"
+				style="background-color: {colorPickerOpen ? newColor : currentColor};"
 				onclick={() => {
 					colorPaletteOpen = !colorPaletteOpen;
 				}}
