@@ -1,10 +1,10 @@
 <script>
-	import GraphDrawer from '#lib/components/graph/GraphDrawer.svelte';
+	import GraphMaker from '#lib/components/graph/GraphMaker.svelte';
 </script>
 
 <svelte:head>
-	<title>graph drawer | econtools</title>
+	<title>graph maker | econtools</title>
 </svelte:head>
 <div class="flex h-full w-full flex-col items-center space-y-2">
-	<GraphDrawer />
+	<GraphMaker />
 </div>
