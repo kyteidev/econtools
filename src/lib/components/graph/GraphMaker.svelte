@@ -25,6 +25,7 @@
 	import ColorPicker from './color-switcher/ColorPicker.svelte';
 	import QuickSettings from './settings/QuickSettings.svelte';
 	import { settingsManager } from '#lib/managers/settings.svelte.ts';
+	import GraphMarkings from './GraphMarkings.svelte';
 
 	type Tool =
 		| 'select'
@@ -58,8 +59,6 @@
 	// settings
 	const MIN_ZOOM = 0.25;
 	const MAX_ZOOM = 4;
-	const AXIS_OFFSET = 100;
-	const AXIS_LABEL_OFFSET = 20;
 	const MIN_LINE_LENGTH = 20;
 	const LINE_THICKNESS = 3;
 
@@ -510,96 +509,13 @@
 			>
 				<svg x="50%" y="50%" overflow="visible">
 					<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
-						<!-- grid pattern -->
-						<defs>
-							<pattern
-								id="grid-small"
-								width={GRID_SIZE}
-								height={GRID_SIZE}
-								patternUnits="userSpaceOnUse"
-							>
-								<path
-									class="stroke-gray-500"
-									d="M {GRID_SIZE} 0 H 0 V {GRID_SIZE}"
-									fill="none"
-									opacity="0.25"
-								/>
-							</pattern>
-							<pattern
-								id="grid-big"
-								width={GRID_SIZE * 5}
-								height={GRID_SIZE * 5}
-								patternUnits="userSpaceOnUse"
-							>
-								<path
-									class="stroke-gray-500"
-									d="M {GRID_SIZE * 5} 0 H 0 V {GRID_SIZE * 5}"
-									fill="none"
-									opacity="0.5"
-								/>
-							</pattern>
-
-							<!-- arrow -->
-							<marker
-								id="marker-arrow"
-								viewBox="0 0 10 10"
-								refX="5"
-								refY="5"
-								markerWidth={ARROW_SIZE}
-								markerHeight={ARROW_SIZE}
-								orient="auto-start-reverse"
-							>
-								<path d="M 0 0 L 10 5 L 0 10 z" fill="black" />
-							</marker>
-						</defs>
-						<rect width={WIDTH} height={HEIGHT} class="fill-gray-100" />
-
-						{#if settingsManager.settings.showGrid}
-							<rect width={WIDTH} height={HEIGHT} fill="url(#grid-big)" />
-							<rect width={WIDTH} height={HEIGHT} fill="url(#grid-small)" />
-						{/if}
-
-						<!-- axes -->
-						<line
-							x1={AXIS_OFFSET}
-							y1={HEIGHT - AXIS_OFFSET}
-							x2={WIDTH - AXIS_OFFSET}
-							y2={HEIGHT - AXIS_OFFSET}
-							stroke="black"
-							stroke-width={LINE_THICKNESS}
-							stroke-linecap="round"
-							marker-end="url(#marker-arrow)"
+						<GraphMarkings
+							width={WIDTH}
+							height={HEIGHT}
+							grid_size={GRID_SIZE}
+							arrow_size={ARROW_SIZE}
+							line_thickness={LINE_THICKNESS}
 						/>
-						<line
-							x1={AXIS_OFFSET}
-							y1={AXIS_OFFSET}
-							x2={AXIS_OFFSET}
-							y2={HEIGHT - AXIS_OFFSET}
-							stroke="black"
-							stroke-width={LINE_THICKNESS}
-							stroke-linecap="round"
-							marker-start="url(#marker-arrow)"
-						/>
-						<text
-							x={AXIS_OFFSET - AXIS_LABEL_OFFSET + 10}
-							y={AXIS_OFFSET + AXIS_LABEL_OFFSET}
-							text-anchor="end"
-						>
-							Price
-						</text>
-						<text
-							x={WIDTH - (AXIS_OFFSET + AXIS_LABEL_OFFSET) + 10}
-							y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
-							text-anchor="end"
-						>
-							Quantity
-						</text>
-						<text
-							x={AXIS_OFFSET - AXIS_LABEL_OFFSET}
-							y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
-						>
-							0
-						</text>
 
 						<!-- shape rendering -->
 						{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
