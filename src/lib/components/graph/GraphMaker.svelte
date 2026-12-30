@@ -485,7 +485,7 @@
 								patternUnits="userSpaceOnUse"
 							>
 								<path
-									class="stroke-black"
+									class="stroke-gray-500"
 									d="M {GRID_SIZE * 5} 0 H 0 V {GRID_SIZE * 5}"
 									fill="none"
 									opacity="0.5"
