@@ -184,6 +184,13 @@
 		return x > 0 && x < WIDTH && y > 0 && y < HEIGHT;
 	};
 
+	const cancelDraw = () => {
+		lastPos = null;
+		panning = false;
+		drawing = false;
+		draftShape = null;
+	};
+
 	const onpointerdown = (e: SvgPointer) => {
 		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
 		drawing = e.button === 0 && currentTool === 'line';
@@ -223,17 +230,21 @@
 				shapes.push(draftShape);
 			}
 		}
-		onpointercancel();
+		cancelDraw();
 	};
 
 	const onpointercancel = () => {
-		lastPos = null;
-		panning = false;
-		drawing = false;
-		draftShape = null;
+		cancelDraw();
 	};
 
 	const onpointermove = (e: SvgPointer) => {
+		// cancel draw if pressing RMB
+		if (drawing && e.button === 2) {
+			e.preventDefault();
+			cancelDraw();
+			return;
+		}
+
 		// store cursor position
 		[cursorX, cursorY] = screenToGrid(screenPoint(e));
 
@@ -462,6 +473,7 @@
 				{onpointermove}
 				{onpointercancel}
 				{onwheel}
+				oncontextmenu={(e) => e.preventDefault()}
 			>
 				<svg x="50%" y="50%" overflow="visible">
 					<g transform="translate({camera.x} {camera.y}) scale({camera.zoom})">
