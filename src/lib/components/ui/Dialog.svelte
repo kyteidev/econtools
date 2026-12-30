@@ -31,8 +31,8 @@
 		<h3 class="mt-8 text-2xl">{title}</h3>
 		<p class="text-gray-400">{message}</p>
 		<div class="mb-8 flex w-full items-center justify-center space-x-4">
-			<Button text="Cancel" label="Cancel" action={() => (open = false)} />
-			<Button classes={okColor} text={okText} label={okText} {action} />
+			<Button text="Cancel" title="Cancel" action={() => (open = false)} />
+			<Button classes={okColor} text={okText} title={okText} {action} />
 		</div>
 	</div>
 </Modal>

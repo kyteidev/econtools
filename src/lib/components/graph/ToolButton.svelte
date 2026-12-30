@@ -5,18 +5,18 @@
 	// idk what the type of a tabler icon component is
 	interface Props {
 		icon: typeof IconLine;
-		label: string;
+		title: string;
 		selected?: boolean;
 		disabled?: boolean;
 		action: () => void;
 	}
 
-	let { icon: Icon, label, selected, disabled, action }: Props = $props();
+	let { icon: Icon, title, selected, disabled, action }: Props = $props();
 </script>
 
 <Button
 	classes="size-16 max-h-16 min-h-16 max-w-16 min-w-16"
-	{label}
+	{title}
 	{selected}
 	{disabled}
 	{action}

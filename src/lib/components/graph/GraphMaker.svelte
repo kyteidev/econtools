@@ -9,6 +9,7 @@
 		IconMarquee,
 		IconPoint,
 		IconPointer2,
+		IconSettings,
 		IconTextSize,
 		IconTrash,
 		IconVectorSpline
@@ -22,6 +23,8 @@
 	import ColorSwitcherButton from './color-switcher/ColorSwitcherButton.svelte';
 	import ColorPalette from './color-switcher/ColorPalette.svelte';
 	import ColorPicker from './color-switcher/ColorPicker.svelte';
+	import QuickSettings from './settings/QuickSettings.svelte';
+	import { settingsManager } from '#lib/managers/settings.svelte.ts';
 
 	type Tool =
 		| 'select'
@@ -129,8 +132,9 @@
 	let cursorX = $state(0);
 	let cursorY = $state(0);
 
-	// states for dialogs
+	// states for dialogs and panels and stuff
 	let confirmingDelete = $state(false);
+	let quickSettingsOpen = $state(false);
 
 	const commit = () => {
 		pastShapes.push($state.snapshot(shapes));
@@ -166,8 +170,13 @@
 	};
 
 	const screenToGrid = ([x, y]: Point): Point => {
-		const xPos = Math.round((x - camera.x) / camera.zoom / GRID_SIZE) * GRID_SIZE;
-		const yPos = Math.round((y - camera.y) / camera.zoom / GRID_SIZE) * GRID_SIZE;
+		let grid_size = GRID_SIZE;
+		if (!settingsManager.settings.snapToGrid) {
+			grid_size = 1.0;
+		}
+
+		const xPos = Math.round((x - camera.x) / camera.zoom / grid_size) * grid_size;
+		const yPos = Math.round((y - camera.y) / camera.zoom / grid_size) * grid_size;
 		return [xPos, yPos];
 	};
 
@@ -332,12 +341,11 @@
 
 <svelte:window {onkeydown} />
 <div class="flex h-full w-full flex-col">
-	<header
-		class="flex h-16 w-full items-center justify-between space-x-4 border-b-2 border-base-200 p-4 text-center"
-	>
+	<header class="flex h-16 w-full items-center justify-between gap-4 p-2 text-center">
+		<!-- components on the left side -->
 		<div class="flex min-w-0 flex-1 items-center space-x-2">
 			<a
-				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200"
+				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200 active:bg-base-300"
 				href={resolve('/')}
 			>
 				<IconHome size="32" />
@@ -350,11 +358,23 @@
 				onblur={(e) => (e.currentTarget.scrollLeft = 0)}
 			/>
 		</div>
-		<div class="text-sm">
+
+		<!-- components on the right side -->
+		<div class="flex gap-2 text-lg">
+			<Button
+				title="Quick settings"
+				classes="size-12"
+				defaultPadding={false}
+				action={() => {
+					quickSettingsOpen = !quickSettingsOpen;
+				}}
+			>
+				<IconSettings size="24" />
+			</Button>
 			<Button
 				text="export..."
-				label="Export..."
-				classes="bg-primary hover:bg-primary-hover active:bg-primary"
+				title="Export..."
+				classes="bg-primary hover:bg-primary-hover active:bg-primary max-h-12 h-12"
 				action={() => {}}
 			/>
 		</div>
@@ -365,6 +385,13 @@
 		class="relative flex flex-1 bg-base-200"
 		style="min-height: 100% - calc(var(--spacing) * 16);"
 	>
+		<!-- quick settings panel -->
+		{#if quickSettingsOpen}
+			<div class="absolute top-2 right-2">
+				<QuickSettings bind:quickSettingsOpen />
+			</div>
+		{/if}
+
 		<!-- list of tools -->
 		<div
 			id="tools-panel"
@@ -374,7 +401,7 @@
 			{#each tools as tool (tool.type)}
 				<ToolButton
 					icon={tool.icon}
-					label={tool.label}
+					title={tool.label}
 					selected={currentTool === tool.type}
 					action={() => (currentTool = tool.type)}
 				/>
@@ -408,17 +435,17 @@
 			>
 				<ToolButton
 					icon={IconArrowBackUp}
-					label="Undo (Ctrl/Cmd+Z)"
+					title="Undo (Ctrl/Cmd+Z)"
 					disabled={pastShapes.length === 0}
 					action={undo}
 				/>
 				<ToolButton
 					icon={IconArrowForwardUp}
-					label="Redo (Ctrl/Cmd+Shift+Z)"
+					title="Redo (Ctrl/Cmd+Shift+Z)"
 					disabled={futureShapes.length === 0}
 					action={redo}
 				/>
-				<ToolButton icon={IconTrash} label="Delete All" action={() => (confirmingDelete = true)} />
+				<ToolButton icon={IconTrash} title="Delete All" action={() => (confirmingDelete = true)} />
 			</div>
 		</div>
 
@@ -466,8 +493,11 @@
 							</pattern>
 						</defs>
 						<rect width={WIDTH} height={HEIGHT} fill="white" />
-						<rect width={WIDTH} height={HEIGHT} fill="url(#grid-big)" />
-						<rect width={WIDTH} height={HEIGHT} fill="url(#grid-small)" />
+
+						{#if settingsManager.settings.showGrid}
+							<rect width={WIDTH} height={HEIGHT} fill="url(#grid-big)" />
+							<rect width={WIDTH} height={HEIGHT} fill="url(#grid-small)" />
+						{/if}
 
 						<!-- axes -->
 						<line

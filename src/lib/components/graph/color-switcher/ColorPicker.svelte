@@ -33,7 +33,7 @@
 		<Button
 			classes="w-full"
 			text="cancel"
-			label="Cancel"
+			title="Cancel"
 			action={() => {
 				colorPickerOpen = false;
 			}}
@@ -41,7 +41,7 @@
 		<Button
 			classes="w-full bg-primary hover:bg-primary-hover"
 			text="add color"
-			label="Add color"
+			title="Add color"
 			action={confirmColor}
 		/>
 	</div>
