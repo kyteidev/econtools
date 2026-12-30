@@ -38,7 +38,7 @@
 		| 'label'
 		| 'shade';
 	type Point = [x: number, y: number];
-	type Shape = { id: number; type: 'line'; points: Point[]; color: string };
+	type Shape = { id: number; type: Tool; points: Point[]; color: string };
 
 	type SvgPointer = PointerEvent & { currentTarget: SVGSVGElement };
 
@@ -86,6 +86,11 @@
 	let pastShapes = $state<Shape[][]>([]);
 	let futureShapes = $state<Shape[][]>([]);
 	let shapeId = 0;
+
+	// arrows
+	const ARROW_SIZE = 4;
+	const ARROW_REF_X = 7;
+	const ARROW_OVERHANG = ((10 - ARROW_REF_X) / 10) * ARROW_SIZE * LINE_THICKNESS;
 
 	// colors!!!!!
 	// the default colors are from tailwind's default color palette
@@ -136,6 +141,7 @@
 	let confirmingDelete = $state(false);
 	let quickSettingsOpen = $state(false);
 
+	// shape history
 	const commit = () => {
 		pastShapes.push($state.snapshot(shapes));
 		futureShapes = [];
@@ -164,6 +170,7 @@
 		shapes = [];
 	};
 
+	// coordinates and conversion
 	const screenPoint = (e: MouseEvent & { currentTarget: SVGSVGElement }): Point => {
 		const box = e.currentTarget.getBoundingClientRect();
 		return [e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2];
@@ -184,6 +191,7 @@
 		return x > 0 && x < WIDTH && y > 0 && y < HEIGHT;
 	};
 
+	// drawing
 	const cancelDraw = () => {
 		lastPos = null;
 		panning = false;
@@ -191,9 +199,33 @@
 		draftShape = null;
 	};
 
+	const processShape = (shape: Shape): Point[] => {
+		if (shape.type === 'line') {
+			return shape.points;
+		}
+
+		// shorten line a bit to make space for the arrow
+		const [[x1, y1], [x2, y2]] = shape.points;
+		const lengthX = x2 - x1;
+		const lengthY = y2 - y1;
+		const length = Math.hypot(lengthX, lengthY);
+
+		const lengthRatio = (length - ARROW_OVERHANG) / length;
+
+		return [
+			[x1, y1],
+			[x1 + lengthX * lengthRatio, y1 + lengthY * lengthRatio]
+		];
+	};
+	// events
 	const onpointerdown = (e: SvgPointer) => {
 		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
-		drawing = e.button === 0 && currentTool === 'line';
+
+		let drawTool = null;
+		if (['line', 'arrow'].includes(currentTool)) {
+			drawTool = currentTool;
+		}
+		drawing = e.button === 0 && drawTool != null;
 		if (!panning && !drawing) return;
 
 		const drawStart = screenToGrid(screenPoint(e));
@@ -211,10 +243,10 @@
 
 		if (panning) {
 			lastPos = { x: e.clientX, y: e.clientY };
-		} else {
+		} else if (drawTool) {
 			draftShape = {
 				id: shapeId++,
-				type: 'line',
+				type: drawTool,
 				points: [drawStart, drawStart],
 				color: currentColor
 			};
@@ -513,8 +545,8 @@
 								viewBox="0 0 10 10"
 								refX="5"
 								refY="5"
-								markerWidth="4"
-								markerHeight="4"
+								markerWidth={ARROW_SIZE}
+								markerHeight={ARROW_SIZE}
 								orient="auto-start-reverse"
 							>
 								<path d="M 0 0 L 10 5 L 0 10 z" fill="black" />
@@ -571,12 +603,26 @@
 
 						<!-- shape rendering -->
 						{#each draftShape ? [...shapes, draftShape] : shapes as shape (shape.id)}
+							{#if shape.type === 'arrow'}
+								<marker
+									id="shape-arrow-{shape.id}"
+									viewBox="0 0 10 10"
+									refX={ARROW_REF_X}
+									refY="5"
+									markerWidth={ARROW_SIZE}
+									markerHeight={ARROW_SIZE}
+									orient="auto-start-reverse"
+								>
+									<path d="M 0 0 L 10 5 L 0 10 z" fill={shape.color} />
+								</marker>
+							{/if}
 							<polyline
-								points={shape.points.join(' ')}
+								points={processShape(shape).join(' ')}
 								fill="none"
 								stroke={shape.color}
 								stroke-width={LINE_THICKNESS}
 								stroke-linecap="round"
+								marker-end={shape.type === 'arrow' ? `url(#shape-arrow-${shape.id})` : undefined}
 							/>
 						{/each}
 
