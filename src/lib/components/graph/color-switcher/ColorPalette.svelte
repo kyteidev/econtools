@@ -13,7 +13,7 @@
 
 	let {
 		currentColor = $bindable(),
-		colorPaletteOpen,
+		colorPaletteOpen = $bindable(),
 		colors,
 		addColor,
 		removeColor
@@ -49,6 +49,7 @@
 							removeColor(color);
 						} else {
 							currentColor = color;
+							colorPaletteOpen = false;
 						}
 					}}
 					oncontextmenu={(e) => {

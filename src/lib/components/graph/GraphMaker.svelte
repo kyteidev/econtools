@@ -464,7 +464,7 @@
 				class="pointer-events-auto flex h-20 items-center overflow-hidden rounded-xl bg-base-200 p-2"
 			>
 				<ColorSwitcherButton bind:colorPaletteOpen {colorPickerOpen} {newColor} {currentColor} />
-				<ColorPalette bind:currentColor {colorPaletteOpen} {colors} {addColor} {removeColor} />
+				<ColorPalette bind:currentColor bind:colorPaletteOpen {colors} {addColor} {removeColor} />
 			</div>
 
 			<!-- color picker (needs to be absolute positioned) -->
