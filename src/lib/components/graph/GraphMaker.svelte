@@ -381,40 +381,45 @@
 			{/each}
 		</div>
 
-		<!-- color switcher -->
+		<!-- bottom "bar" containing color switcher and the undo, redo, and delete all buttons -->
 		<div
-			id="color-panel"
-			class="absolute bottom-2 left-24 flex h-20 items-center overflow-hidden rounded-xl bg-base-300 p-2"
+			class="pointer-events-none absolute right-2 bottom-2 left-24 flex flex-wrap items-end gap-2"
 		>
-			<ColorSwitcherButton bind:colorPaletteOpen {colorPickerOpen} {newColor} {currentColor} />
-			<ColorPalette bind:currentColor {colorPaletteOpen} {colors} {addColor} {removeColor} />
-		</div>
-
-		<!-- color picker (needs to be absolute positioned) -->
-		{#if colorPaletteOpen && colorPickerOpen}
-			<div class="absolute bottom-24 left-24">
-				<ColorPicker bind:colorPickerOpen bind:newColor {confirmColor} />
+			<!-- color switcher -->
+			<div
+				id="color-panel"
+				class="pointer-events-auto flex h-20 items-center overflow-hidden rounded-xl bg-base-300 p-2"
+			>
+				<ColorSwitcherButton bind:colorPaletteOpen {colorPickerOpen} {newColor} {currentColor} />
+				<ColorPalette bind:currentColor {colorPaletteOpen} {colors} {addColor} {removeColor} />
 			</div>
-		{/if}
 
-		<!-- undo, redo, and delete all -->
-		<div
-			id="controls-panel"
-			class="absolute right-2 bottom-2 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"
-		>
-			<ToolButton
-				icon={IconArrowBackUp}
-				label="Undo (Ctrl/Cmd+Z)"
-				disabled={pastShapes.length === 0}
-				action={undo}
-			/>
-			<ToolButton
-				icon={IconArrowForwardUp}
-				label="Redo (Ctrl/Cmd+Shift+Z)"
-				disabled={futureShapes.length === 0}
-				action={redo}
-			/>
-			<ToolButton icon={IconTrash} label="Delete All" action={() => (confirmingDelete = true)} />
+			<!-- color picker (needs to be absolute positioned) -->
+			{#if colorPaletteOpen && colorPickerOpen}
+				<div class="pointer-events-auto absolute bottom-full left-0 mb-2">
+					<ColorPicker bind:colorPickerOpen bind:newColor {confirmColor} />
+				</div>
+			{/if}
+
+			<!-- undo, redo, and delete all -->
+			<div
+				id="controls-panel"
+				class="pointer-events-auto flex h-20 scrollbar-none items-center space-x-2 rounded-xl bg-base-300 p-2"
+			>
+				<ToolButton
+					icon={IconArrowBackUp}
+					label="Undo (Ctrl/Cmd+Z)"
+					disabled={pastShapes.length === 0}
+					action={undo}
+				/>
+				<ToolButton
+					icon={IconArrowForwardUp}
+					label="Redo (Ctrl/Cmd+Shift+Z)"
+					disabled={futureShapes.length === 0}
+					action={redo}
+				/>
+				<ToolButton icon={IconTrash} label="Delete All" action={() => (confirmingDelete = true)} />
+			</div>
 		</div>
 
 		<!-- graph itself -->

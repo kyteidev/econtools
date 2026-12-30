@@ -23,9 +23,12 @@
 </script>
 
 <div
-	class="grid shrink-0 transition-[width] duration-200 ease-in-out"
+	class="grid min-w-0 scrollbar-none overflow-x-auto overflow-y-hidden transition-[width] duration-200 ease-in-out"
 	style="width: {colorPaletteOpen ? width : 0}px;"
 	inert={!colorPaletteOpen}
+	onwheel={(e) => {
+		e.currentTarget.scrollLeft += e.deltaY;
+	}}
 >
 	<div class="w-max" bind:clientWidth={width}>
 		<div class="grid grid-flow-col grid-rows-2 gap-2 pl-2">

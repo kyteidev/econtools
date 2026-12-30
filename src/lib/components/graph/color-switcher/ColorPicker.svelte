@@ -14,7 +14,7 @@
 </script>
 
 <div
-	class=" flex flex-col items-center justify-center rounded-xl bg-base-300 py-2"
+	class="flex flex-col items-center justify-center rounded-xl bg-base-300 py-2"
 	transition:scale={{ start: 0.9, duration: 200, easing: cubicInOut }}
 >
 	<div
