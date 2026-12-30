@@ -23,7 +23,7 @@
 </script>
 
 <button
-	class="{classes} flex items-center justify-center rounded-xl transition duration-200 ease-in-out hover:cursor-pointer focus:ring-2 focus:ring-content focus:outline-0 active:bg-base-200 disabled:bg-base-200 disabled:opacity-50 {selected
+	class="{classes} flex items-center justify-center rounded-xl transition duration-200 ease-in-out hover:cursor-pointer focus:outline-0 focus-visible:ring-2 focus-visible:ring-content active:bg-base-200 disabled:bg-base-200 disabled:opacity-50 {selected
 		? 'bg-primary hover:bg-primary-hover'
 		: 'bg-base-200 hover:bg-base-100'} {defaultPadding ? 'px-2 py-1' : ''}"
 	aria-pressed={selected}

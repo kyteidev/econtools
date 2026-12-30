@@ -345,7 +345,7 @@
 		<!-- components on the left side -->
 		<div class="flex min-w-0 flex-1 items-center space-x-2">
 			<a
-				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200 focus:ring-2 focus:ring-content focus:outline-0 active:bg-base-300"
+				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200 focus:outline-0 focus-visible:ring-2 focus-visible:ring-content active:bg-base-300"
 				href={resolve('/')}
 			>
 				<IconHome size="32" />
@@ -354,7 +354,7 @@
 				id="graph-title"
 				type="text"
 				placeholder="untitled graph"
-				class="field-sizing-content max-w-full min-w-0 rounded-xl p-2 text-xl transition duration-200 ease-in-out hover:bg-base-200 focus:bg-base-200 focus:ring-2 focus:outline-none"
+				class="field-sizing-content max-w-full min-w-0 rounded-xl p-2 text-xl transition duration-200 ease-in-out hover:bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-content"
 				onblur={(e) => (e.currentTarget.scrollLeft = 0)}
 			/>
 		</div>
