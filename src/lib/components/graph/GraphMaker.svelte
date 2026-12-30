@@ -7,7 +7,6 @@
 		IconHome,
 		IconLine,
 		IconMarquee,
-		IconPlus,
 		IconPoint,
 		IconPointer2,
 		IconTextSize,
@@ -20,10 +19,9 @@
 	import { resolve } from '$app/paths';
 	import Button from '../ui/Button.svelte';
 	import Dialog from '../ui/Dialog.svelte';
-	import ColorPicker from 'svelte-awesome-color-picker';
-	import { cubicInOut } from 'svelte/easing';
-	import { scale } from 'svelte/transition';
-	import { flip } from 'svelte/animate';
+	import ColorSwitcherButton from './color-switcher/ColorSwitcherButton.svelte';
+	import ColorPalette from './color-switcher/ColorPalette.svelte';
+	import ColorPicker from './color-switcher/ColorPicker.svelte';
 
 	type Tool =
 		| 'select'
@@ -91,7 +89,6 @@
 	// tailwind is licensed under the MIT license, which can be found here: https://raw.githubusercontent.com/tailwindlabs/tailwindcss/refs/heads/main/LICENSE
 	// im not sure if i need to link to the license if im only taking colors but i'll still link it just in case
 	let currentColor = $state<string>('#000000');
-	let colorPaletteWidth = $state(0);
 	let colorPaletteOpen = $state(false);
 	let colorPickerOpen = $state(false);
 	let newColor = $state('#000000');
@@ -389,110 +386,18 @@
 			id="color-panel"
 			class="absolute bottom-2 left-24 flex h-20 items-center overflow-hidden rounded-xl bg-base-300 p-2"
 		>
-			<button
-				aria-label="Color picker"
-				title="Color picker"
-				class="size-16 max-h-16 min-h-16 max-w-16 min-w-16 rounded-xl border-2 border-base-100 p-2 hover:cursor-pointer hover:border-content active:border-base-100 {!colorPickerOpen
-					? 'transition duration-200 ease-in-out'
-					: ''}"
-				style="background-color: {colorPickerOpen ? newColor : currentColor};"
-				onclick={() => {
-					colorPaletteOpen = !colorPaletteOpen;
-				}}
-			></button>
-			<div
-				class="grid shrink-0 transition-[width] duration-200 ease-in-out"
-				style="width: {colorPaletteOpen ? colorPaletteWidth : 0}px;"
-				inert={!colorPaletteOpen}
-			>
-				<div class="w-max" bind:clientWidth={colorPaletteWidth}>
-					<div class="grid grid-flow-col grid-rows-2 gap-2 pl-2">
-						{#each colors as color (color)}
-							{const removable = $derived(currentColor === color && colors.length > 1)}
-							<button
-								aria-label={color}
-								title={color}
-								class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition-colors duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
-								color
-									? 'border-content'
-									: 'border-base-100'}"
-								style="background-color: {color};"
-								animate:flip={{ duration: 200 }}
-								transition:scale={{ duration: 200, start: 0.9 }}
-								onclick={() => {
-									if (removable) {
-										removeColor(color);
-									} else {
-										currentColor = color;
-									}
-								}}
-								oncontextmenu={(e) => {
-									e.preventDefault();
-									removeColor(color);
-								}}
-							>
-								{#if removable}
-									<div
-										class="opacity-0 transition duration-200 ease-in-out group-hover:opacity-100"
-									>
-										<IconTrash size="12" />
-									</div>
-								{/if}
-							</button>
-						{/each}
-
-						<!-- button to add color -->
-						<button
-							aria-label="New color"
-							title="New color..."
-							class="flex size-6 items-center justify-center rounded-xl border-2 border-base-100 bg-base-100 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
-							onclick={addColor}
-						>
-							<IconPlus />
-						</button>
-					</div>
-				</div>
-			</div>
+			<ColorSwitcherButton bind:colorPaletteOpen {colorPickerOpen} {newColor} {currentColor} />
+			<ColorPalette bind:currentColor {colorPaletteOpen} {colors} {addColor} {removeColor} />
 		</div>
 
 		<!-- color picker (needs to be absolute positioned) -->
 		{#if colorPaletteOpen && colorPickerOpen}
-			<div
-				class="absolute bottom-24 left-24 flex flex-col items-center justify-center rounded-xl bg-base-300 py-2"
-				transition:scale={{ start: 0.9, duration: 200, easing: cubicInOut }}
-			>
-				<div
-					style="
-						--cp-bg-color: var(--color-base-200);
-						--cp-border-color: var(--color-base-200);
-						--cp-text-color: var(--color-content);
-						--cp-input-color: var(--color-base-100);
-						--cp-button-hover-color: var(--color-base-50);
-						--focus-color: var(--color-content);
-					"
-				>
-					<ColorPicker bind:hex={newColor} isDialog={false} isAlpha={false} />
-				</div>
-				<div class="flex w-full gap-2 px-2">
-					<Button
-						classes="w-full"
-						text="cancel"
-						label="Cancel"
-						action={() => {
-							colorPickerOpen = false;
-						}}
-					/>
-					<Button
-						classes="w-full bg-primary hover:bg-primary-hover"
-						text="add color"
-						label="Add color"
-						action={confirmColor}
-					/>
-				</div>
+			<div class="absolute bottom-24 left-24">
+				<ColorPicker bind:colorPickerOpen bind:newColor {confirmColor} />
 			</div>
 		{/if}
 
-		<!-- tools -->
+		<!-- undo, redo, and delete all -->
 		<div
 			id="controls-panel"
 			class="absolute right-2 bottom-2 flex h-20 items-center space-x-2 rounded-xl bg-base-300 p-2"

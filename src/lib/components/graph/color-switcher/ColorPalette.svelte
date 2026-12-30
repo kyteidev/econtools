@@ -1,0 +1,75 @@
+<script lang="ts">
+	import { IconPlus, IconTrash } from '@tabler/icons-svelte';
+	import { flip } from 'svelte/animate';
+	import { scale } from 'svelte/transition';
+
+	type Props = {
+		currentColor: string;
+		colorPaletteOpen: boolean;
+		colors: string[];
+		addColor: () => void;
+		removeColor: (color: string) => void;
+	};
+
+	let {
+		currentColor = $bindable(),
+		colorPaletteOpen,
+		colors,
+		addColor,
+		removeColor
+	}: Props = $props();
+
+	let width = $state(0);
+</script>
+
+<div
+	class="grid shrink-0 transition-[width] duration-200 ease-in-out"
+	style="width: {colorPaletteOpen ? width : 0}px;"
+	inert={!colorPaletteOpen}
+>
+	<div class="w-max" bind:clientWidth={width}>
+		<div class="grid grid-flow-col grid-rows-2 gap-2 pl-2">
+			{#each colors as color (color)}
+				{const removable = $derived(currentColor === color && colors.length > 1)}
+				<button
+					aria-label={color}
+					title={color}
+					class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition-colors duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
+					color
+						? 'border-content'
+						: 'border-base-100'}"
+					style="background-color: {color};"
+					animate:flip={{ duration: 200 }}
+					transition:scale={{ duration: 200, start: 0.9 }}
+					onclick={() => {
+						if (removable) {
+							removeColor(color);
+						} else {
+							currentColor = color;
+						}
+					}}
+					oncontextmenu={(e) => {
+						e.preventDefault();
+						removeColor(color);
+					}}
+				>
+					{#if removable}
+						<div class="opacity-0 transition duration-200 ease-in-out group-hover:opacity-100">
+							<IconTrash size="12" />
+						</div>
+					{/if}
+				</button>
+			{/each}
+
+			<!-- button to add color -->
+			<button
+				aria-label="New color"
+				title="New color..."
+				class="flex size-6 items-center justify-center rounded-xl border-2 border-base-100 bg-base-100 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100"
+				onclick={addColor}
+			>
+				<IconPlus />
+			</button>
+		</div>
+	</div>
+</div>
