@@ -346,7 +346,7 @@
 
 		const colorIndex = colors.indexOf(currentColor);
 		colors.splice(colorIndex, 1);
-		currentColor = colors[colorIndex - 1];
+		currentColor = colors[Math.max(0, colorIndex - 1)];
 	};
 </script>
 
