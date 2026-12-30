@@ -56,11 +56,11 @@
 	];
 
 	// settings
-	const MIN_LENGTH = 5;
 	const MIN_ZOOM = 0.25;
 	const MAX_ZOOM = 4;
 	const AXIS_OFFSET = 100;
 	const AXIS_LABEL_OFFSET = 20;
+	const MIN_LINE_LENGTH = 20;
 	const LINE_THICKNESS = 3;
 
 	// camera and grid
@@ -257,7 +257,7 @@
 		if (draftShape) {
 			const [[x1, y1], [x2, y2]] = draftShape.points;
 			const shapeLength = Math.hypot(x2 - x1, y2 - y1);
-			if (shapeLength >= MIN_LENGTH) {
+			if (shapeLength >= MIN_LINE_LENGTH) {
 				commit();
 				shapes.push(draftShape);
 			}
