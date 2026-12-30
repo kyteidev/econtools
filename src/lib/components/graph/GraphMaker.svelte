@@ -493,6 +493,19 @@
 									opacity="0.5"
 								/>
 							</pattern>
+
+							<!-- arrow -->
+							<marker
+								id="marker-arrow"
+								viewBox="0 0 10 10"
+								refX="5"
+								refY="5"
+								markerWidth="4"
+								markerHeight="4"
+								orient="auto-start-reverse"
+							>
+								<path d="M 0 0 L 10 5 L 0 10 z" fill="black" />
+							</marker>
 						</defs>
 						<rect width={WIDTH} height={HEIGHT} class="fill-gray-100" />
 
@@ -510,6 +523,7 @@
 							stroke="black"
 							stroke-width={LINE_THICKNESS}
 							stroke-linecap="round"
+							marker-end="url(#marker-arrow)"
 						/>
 						<line
 							x1={AXIS_OFFSET}
@@ -519,13 +533,21 @@
 							stroke="black"
 							stroke-width={LINE_THICKNESS}
 							stroke-linecap="round"
+							marker-start="url(#marker-arrow)"
 						/>
-						<text x={AXIS_OFFSET - AXIS_LABEL_OFFSET} y={AXIS_OFFSET + AXIS_LABEL_OFFSET}>P</text>
 						<text
-							x={WIDTH - (AXIS_OFFSET + AXIS_LABEL_OFFSET)}
-							y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
+							x={AXIS_OFFSET - AXIS_LABEL_OFFSET + 10}
+							y={AXIS_OFFSET + AXIS_LABEL_OFFSET}
+							text-anchor="end"
 						>
-							Q
+							Price
+						</text>
+						<text
+							x={WIDTH - (AXIS_OFFSET + AXIS_LABEL_OFFSET) + 10}
+							y={HEIGHT - (AXIS_OFFSET - AXIS_LABEL_OFFSET)}
+							text-anchor="end"
+						>
+							Quantity
 						</text>
 						<text
 							x={AXIS_OFFSET - AXIS_LABEL_OFFSET}
