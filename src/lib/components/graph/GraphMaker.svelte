@@ -23,6 +23,7 @@
 	import ColorPicker from 'svelte-awesome-color-picker';
 	import { cubicInOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
+	import { flip } from 'svelte/animate';
 
 	type Tool =
 		| 'select'
@@ -90,6 +91,7 @@
 	// tailwind is licensed under the MIT license, which can be found here: https://raw.githubusercontent.com/tailwindlabs/tailwindcss/refs/heads/main/LICENSE
 	// im not sure if i need to link to the license if im only taking colors but i'll still link it just in case
 	let currentColor = $state<string>('#000000');
+	let colorPaletteWidth = $state(0);
 	let colorPaletteOpen = $state(false);
 	let colorPickerOpen = $state(false);
 	let newColor = $state('#000000');
@@ -399,23 +401,24 @@
 				}}
 			></button>
 			<div
-				class="grid transition-[grid-template-columns] duration-200 ease-in-out {colorPaletteOpen
-					? 'grid-cols-[1fr]'
-					: 'grid-cols-[0fr]'}"
+				class="grid shrink-0 transition-[width] duration-200 ease-in-out"
+				style="width: {colorPaletteOpen ? colorPaletteWidth : 0}px;"
 				inert={!colorPaletteOpen}
 			>
-				<div class="min-w-0 overflow-hidden">
+				<div class="w-max" bind:clientWidth={colorPaletteWidth}>
 					<div class="grid grid-flow-col grid-rows-2 gap-2 pl-2">
 						{#each colors as color (color)}
 							{const removable = $derived(currentColor === color && colors.length > 1)}
 							<button
 								aria-label={color}
 								title={color}
-								class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
+								class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition-colors duration-200 ease-in-out hover:cursor-pointer hover:border-content active:border-base-100 {currentColor ===
 								color
 									? 'border-content'
 									: 'border-base-100'}"
 								style="background-color: {color};"
+								animate:flip={{ duration: 200 }}
+								transition:scale={{ duration: 200, start: 0.9 }}
 								onclick={() => {
 									if (removable) {
 										removeColor(color);
