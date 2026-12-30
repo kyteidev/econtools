@@ -13,19 +13,26 @@
 </script>
 
 <div
-	class="flex flex-col gap-2 rounded-xl bg-base-300 p-2 text-lg"
+	class="flex flex-col gap-2 rounded-xl bg-base-200 p-2 text-lg"
 	transition:scale={{ start: 0.9, duration: 200, easing: cubicInOut }}
 >
-	<Switch title="Toggle grid" label="show grid" bind:checked={settingsManager.settings.showGrid} />
+	<Switch
+		title="Toggle grid"
+		label="show grid"
+		color="bg-base-100 hover:bg-base-50"
+		bind:checked={settingsManager.settings.showGrid}
+	/>
 	<Switch
 		title="Toggle snap"
 		label="snap to grid"
+		color="bg-base-100 hover:bg-base-50"
 		bind:checked={settingsManager.settings.snapToGrid}
 	/>
 	<Button
 		title="Close quick settings"
 		text="Close"
 		classes="w-full mt-2"
+		color="bg-base-100 hover:bg-base-50 active:bg-base-100"
 		action={() => (quickSettingsOpen = false)}
 	/>
 </div>

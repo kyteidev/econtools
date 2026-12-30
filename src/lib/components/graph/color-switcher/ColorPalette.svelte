@@ -37,10 +37,10 @@
 				<button
 					aria-label={color}
 					title={color}
-					class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content focus:outline-0 focus-visible:ring-2 focus-visible:ring-content active:border-base-100 {currentColor ===
+					class="group flex size-6 items-center justify-center rounded-xl border-2 p-2 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content focus:outline-0 focus-visible:ring-2 focus-visible:ring-content active:border-base-50 {currentColor ===
 					color
 						? 'border-content'
-						: 'border-base-100'}"
+						: 'border-base-50'}"
 					style="background-color: {color};"
 					animate:flip={{ duration: 200 }}
 					transition:scale={{ duration: 200, start: 0.9 }}
@@ -68,7 +68,7 @@
 			<button
 				aria-label="New color"
 				title="New color..."
-				class="flex size-6 items-center justify-center rounded-xl border-2 border-base-100 bg-base-100 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content focus:outline-0 focus-visible:ring-2 focus-visible:ring-content active:border-base-100"
+				class="flex size-6 items-center justify-center rounded-xl border-2 border-base-50 bg-base-50 transition duration-200 ease-in-out hover:cursor-pointer hover:border-content focus:outline-0 focus-visible:ring-2 focus-visible:ring-content active:border-base-50"
 				onclick={addColor}
 			>
 				<IconPlus />

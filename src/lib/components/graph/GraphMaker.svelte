@@ -341,7 +341,9 @@
 
 <svelte:window {onkeydown} />
 <div class="flex h-full w-full flex-col">
-	<header class="flex h-16 w-full items-center justify-between gap-4 p-2 text-center">
+	<header
+		class="flex h-16 w-full items-center justify-between gap-4 border-b-2 border-base-200 p-2 text-center"
+	>
 		<!-- components on the left side -->
 		<div class="flex min-w-0 flex-1 items-center space-x-2">
 			<a
@@ -382,7 +384,7 @@
 
 	<!-- main area -->
 	<div
-		class="relative flex flex-1 bg-base-200"
+		class="relative flex flex-1 bg-base-300"
 		style="min-height: 100% - calc(var(--spacing) * 16);"
 	>
 		<!-- quick settings panel -->
@@ -395,7 +397,7 @@
 		<!-- list of tools -->
 		<div
 			id="tools-panel"
-			class="absolute m-2 flex w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-300 p-2"
+			class="absolute m-2 flex w-20 scrollbar-none flex-col items-center space-y-2 overflow-auto rounded-xl bg-base-200 p-2"
 			style="height: calc(100% - var(--spacing) * 4)"
 		>
 			{#each tools as tool (tool.type)}
@@ -415,7 +417,7 @@
 			<!-- color switcher -->
 			<div
 				id="color-panel"
-				class="pointer-events-auto flex h-20 items-center overflow-hidden rounded-xl bg-base-300 p-2"
+				class="pointer-events-auto flex h-20 items-center overflow-hidden rounded-xl bg-base-200 p-2"
 			>
 				<ColorSwitcherButton bind:colorPaletteOpen {colorPickerOpen} {newColor} {currentColor} />
 				<ColorPalette bind:currentColor {colorPaletteOpen} {colors} {addColor} {removeColor} />
@@ -431,7 +433,7 @@
 			<!-- undo, redo, and delete all -->
 			<div
 				id="controls-panel"
-				class="pointer-events-auto flex h-20 scrollbar-none items-center space-x-2 rounded-xl bg-base-300 p-2"
+				class="pointer-events-auto flex h-20 scrollbar-none items-center space-x-2 rounded-xl bg-base-200 p-2"
 			>
 				<ToolButton
 					icon={IconArrowBackUp}
@@ -450,7 +452,7 @@
 		</div>
 
 		<!-- graph itself -->
-		<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-200">
+		<div id="graph-panel" class="h-full flex-1 overflow-hidden bg-base-300">
 			<svg
 				class="block h-full w-full touch-none select-none {cursor}"
 				role="application"
@@ -492,7 +494,7 @@
 								/>
 							</pattern>
 						</defs>
-						<rect width={WIDTH} height={HEIGHT} fill="white" />
+						<rect width={WIDTH} height={HEIGHT} class="fill-gray-100" />
 
 						{#if settingsManager.settings.showGrid}
 							<rect width={WIDTH} height={HEIGHT} fill="url(#grid-big)" />
