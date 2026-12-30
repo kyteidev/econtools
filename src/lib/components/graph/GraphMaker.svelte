@@ -345,7 +345,7 @@
 		<!-- components on the left side -->
 		<div class="flex min-w-0 flex-1 items-center space-x-2">
 			<a
-				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200 active:bg-base-300"
+				class="flex h-12 w-12 items-center justify-center rounded-xl bg-base-300 text-center align-middle transition duration-200 ease-in-out hover:bg-base-200 focus:ring-2 focus:ring-content focus:outline-0 active:bg-base-300"
 				href={resolve('/')}
 			>
 				<IconHome size="32" />
