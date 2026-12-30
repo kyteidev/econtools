@@ -5,6 +5,6 @@
 <svelte:head>
 	<title>graph maker | econtools</title>
 </svelte:head>
-<div class="flex h-full w-full flex-col items-center space-y-2">
+<div class="flex h-full w-full flex-col items-center">
 	<GraphMaker />
 </div>
