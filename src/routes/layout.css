@@ -52,3 +52,7 @@
 .transition-base {
 	@apply transition duration-200 ease-in-out;
 }
+
+.primary {
+	@apply bg-primary hover:bg-primary-hover active:bg-primary disabled:bg-primary;
+}

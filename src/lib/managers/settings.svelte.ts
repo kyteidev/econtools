@@ -1,6 +1,10 @@
 const DEFAULTS = {
+    // grid
     showGrid: true,
-    snapToGrid: true
+    snapToGrid: true,
+
+    // curve tool
+    applyCurve: true
 }
 
 export type Settings = typeof DEFAULTS;

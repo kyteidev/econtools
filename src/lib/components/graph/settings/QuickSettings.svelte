@@ -7,9 +7,11 @@
 
 	type Props = {
 		quickSettingsOpen: boolean;
+		fullSettingsOpen: boolean;
 	};
 
-	let { quickSettingsOpen = $bindable(false) }: Props = $props();
+	let { quickSettingsOpen = $bindable(false), fullSettingsOpen = $bindable(false) }: Props =
+		$props();
 </script>
 
 <div
@@ -29,9 +31,19 @@
 		bind:checked={settingsManager.settings.snapToGrid}
 	/>
 	<Button
-		title="Close quick settings"
-		text="Close"
+		title="Open full settings"
+		text="all settings"
 		classes="w-full mt-2"
+		color="primary"
+		action={() => {
+			fullSettingsOpen = true;
+			quickSettingsOpen = false;
+		}}
+	/>
+	<Button
+		title="Close quick settings"
+		text="close"
+		classes="w-full"
 		color="bg-base-100 hover:bg-base-50 active:bg-base-100"
 		action={() => (quickSettingsOpen = false)}
 	/>

@@ -29,6 +29,7 @@
 	import { fade, scale } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
 	import { clamp } from '#lib/helper.svelte.ts';
+	import FullSettings from './settings/FullSettings.svelte';
 
 	type Tool =
 		| 'select'
@@ -152,6 +153,7 @@
 	// states for dialogs and panels and stuff
 	let confirmingDelete = $state(false);
 	let quickSettingsOpen = $state(false);
+	let fullSettingsOpen = $state(false);
 
 	// shape history
 	const commit = () => {
@@ -591,7 +593,7 @@
 		<!-- quick settings panel -->
 		{#if quickSettingsOpen}
 			<div class="absolute top-2 right-2">
-				<QuickSettings bind:quickSettingsOpen />
+				<QuickSettings bind:quickSettingsOpen bind:fullSettingsOpen />
 			</div>
 		{/if}
 
@@ -790,3 +792,5 @@
 	okColor="bg-error hover:bg-error-hover"
 	okAction={deleteAll}
 />
+
+<FullSettings bind:fullSettingsOpen />
