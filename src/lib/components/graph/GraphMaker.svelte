@@ -304,7 +304,7 @@
 	};
 
 	const processShape = (shape: Shape): Point[] => {
-		if (shape.type === 'line') {
+		if (shape.type !== 'arrow') {
 			return shape.points;
 		}
 
@@ -324,6 +324,13 @@
 			[x1 + lengthX * lengthRatio, y1 + lengthY * lengthRatio]
 		];
 	};
+
+	const shapePath = (shape: Shape): string => {
+		const [start, ...rest] = processShape(shape);
+		const command = shape.type === 'curve' ? 'Q' : 'L';
+		return `M ${start.join(' ')} ${command} ${rest.flat().join(' ')}`;
+	};
+
 	// events
 	const onpointerdown = (e: SvgPointer) => {
 		dragging = currentTool === 'select' && e.button === 0;
@@ -335,10 +342,11 @@
 		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
 
 		let drawTool = null;
-		if (['line', 'arrow'].includes(currentTool)) {
+		if (['line', 'arrow', 'curve'].includes(currentTool)) {
 			drawTool = currentTool;
 		}
 		drawing = e.button === 0 && drawTool != null;
+
 		if (!panning && !drawing) return;
 
 		const drawStart = screenToGrid(screenPoint(e));
@@ -360,7 +368,7 @@
 			draftShape = {
 				id: shapeId++,
 				type: drawTool,
-				points: [drawStart, drawStart],
+				points: drawTool === 'curve' ? [drawStart, drawStart, drawStart] : [drawStart, drawStart],
 				color: currentColor
 			};
 		}
@@ -372,11 +380,18 @@
 		}
 
 		if (draftShape) {
-			const [[x1, y1], [x2, y2]] = draftShape.points;
+			const [x1, y1] = draftShape.points[0];
+			const [x2, y2] = draftShape.points[draftShape.points.length - 1];
 			const shapeLength = Math.hypot(x2 - x1, y2 - y1);
 			if (shapeLength >= MIN_LINE_LENGTH) {
 				commit();
 				shapes.push(draftShape);
+
+				// immediately show handles after finishing curve draw
+				if (draftShape.type === 'curve') {
+					selectedId = draftShape.id;
+					currentTool = 'select';
+				}
 			}
 		}
 		cancelAction();
@@ -408,7 +423,17 @@
 			lastPos = { x: e.clientX, y: e.clientY };
 		} else if (drawing && draftShape) {
 			const [x, y] = screenToGrid(screenPoint(e));
-			draftShape.points[1] = [Math.max(0, Math.min(WIDTH, x)), Math.max(0, Math.min(HEIGHT, y))];
+			const endPoint: Point = [Math.max(0, Math.min(WIDTH, x)), Math.max(0, Math.min(HEIGHT, y))];
+			if (draftShape.type !== 'curve') {
+				draftShape.points[1] = endPoint;
+			} else {
+				const startPoint = draftShape.points[0];
+				const controlPoint: Point = [
+					(startPoint[0] + endPoint[0]) / 2,
+					(startPoint[1] + endPoint[1]) / 2
+				];
+				draftShape.points = [startPoint, controlPoint, endPoint];
+			}
 		}
 	};
 
@@ -666,8 +691,9 @@
 								</marker>
 							{/if}
 
-							<polyline
-								points={processShape(shape).join(' ')}
+							<!-- shape itself -->
+							<path
+								d={shapePath(shape)}
 								fill="none"
 								stroke={shape.color}
 								stroke-width={LINE_THICKNESS}
@@ -677,9 +703,9 @@
 
 							<!-- makes it easier to click shapes -->
 							{#if currentTool === 'select'}
-								<polyline
+								<path
 									data-shape-id={shape.id}
-									points={processShape(shape).join(' ')}
+									d={shapePath(shape)}
 									fill="none"
 									stroke-width={SELECT_LINE_THICKNESS / camera.zoom}
 									stroke-linecap="round"
@@ -718,6 +744,17 @@
 								stroke-width={3 / camera.zoom}
 							/>
 							<circle cx={cursorX} cy={cursorY} r={3 / camera.zoom} fill={currentColor} />
+						{/if}
+
+						<!-- dash lines for control point of curve -->
+						{#if currentTool === 'select' && selectedShape && selectedShape.type === 'curve'}
+							<polyline
+								points={selectedShape.points.join(' ')}
+								fill="none"
+								stroke-width={1 / camera.zoom}
+								stroke-dasharray={5 / camera.zoom}
+								class="pointer-events-none stroke-primary"
+							/>
 						{/if}
 
 						<!-- handle points for shapes -->
