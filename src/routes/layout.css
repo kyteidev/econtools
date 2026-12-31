@@ -53,6 +53,18 @@
 	@apply transition duration-200 ease-in-out;
 }
 
+.focus {
+	@apply focus:outline-0 focus-visible:ring-2 focus-visible:ring-content;
+}
+
 .primary {
 	@apply bg-primary hover:bg-primary-hover active:bg-primary disabled:bg-primary;
+}
+
+.base-100 {
+	@apply bg-base-100 hover:bg-base-50 active:bg-base-100 disabled:bg-base-100;
+}
+
+.base-200 {
+	@apply bg-base-200 hover:bg-base-100 active:bg-base-200 disabled:bg-base-200;
 }

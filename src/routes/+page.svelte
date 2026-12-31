@@ -26,7 +26,7 @@
 				icon={IconCalculator}
 				title="elasticity calc"
 				description="calculate the elasticity"
-				page="/tools/elasticity-calc"
+				page="/tools/elasticity"
 			/>
 		</div>
 	</div>
