@@ -66,6 +66,7 @@
 	const MIN_LINE_LENGTH = 20;
 	const LINE_THICKNESS = 3;
 	const SELECT_LINE_THICKNESS = 16;
+	const DEFAULT_BEND = 0.3;
 
 	// camera and grid
 	const WIDTH = 1000;
@@ -426,14 +427,32 @@
 		} else if (drawing && draftShape) {
 			const [x, y] = screenToGrid(screenPoint(e));
 			const endPoint: Point = [Math.max(0, Math.min(WIDTH, x)), Math.max(0, Math.min(HEIGHT, y))];
+
 			if (draftShape.type !== 'curve') {
 				draftShape.points[1] = endPoint;
 			} else {
+				// if shape is a curve, also store its control point
 				const startPoint = draftShape.points[0];
-				const controlPoint: Point = [
-					(startPoint[0] + endPoint[0]) / 2,
-					(startPoint[1] + endPoint[1]) / 2
-				];
+
+				// control point position is halfway between start and end pos
+				// apply a small curve if the setting is on
+				let controlPoint: Point;
+				const [midX, midY] = [(startPoint[0] + endPoint[0]) / 2, (startPoint[1] + endPoint[1]) / 2];
+				if (!settingsManager.settings.applyCurve) {
+					controlPoint = [midX, midY];
+				} else {
+					let offsetX = -(endPoint[1] - startPoint[1]) * DEFAULT_BEND;
+					let offsetY = (endPoint[0] - startPoint[0]) * DEFAULT_BEND;
+
+					// make sure control point is always below curve
+					if (offsetY < 0) {
+						offsetX *= -1;
+						offsetY *= -1;
+					}
+
+					controlPoint = [midX + offsetX, midY + offsetY];
+				}
+
 				draftShape.points = [startPoint, controlPoint, endPoint];
 			}
 		}
