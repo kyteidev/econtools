@@ -28,6 +28,7 @@
 	import GraphMarkings from './GraphMarkings.svelte';
 	import { scale } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
+	import { clamp } from '#lib/helper.svelte.ts';
 
 	type Tool =
 		| 'select'
@@ -248,14 +249,22 @@
 		const renderedShape = shapes.find((shape) => shape.id === originalShape.id);
 		if (!renderedShape) return;
 
-		const movedPoints = originalShape.points.map(([originalX, originalY], handleIndex): Point => {
+		// make sure shape doesnt go out of bounds
+		const movedPoints = handle === null ? originalShape.points : [originalShape.points[handle]];
+		const movedX = movedPoints.map((point) => point[0]);
+		const movedY = movedPoints.map((point) => point[1]);
+
+		offsetX = clamp(offsetX, -Math.min(...movedX), WIDTH - Math.max(...movedX));
+		offsetY = clamp(offsetY, -Math.min(...movedY), HEIGHT - Math.max(...movedY));
+
+		const newPoints = originalShape.points.map(([originalX, originalY], handleIndex): Point => {
 			if (handle === null || handleIndex === handle) {
 				return [originalX + offsetX, originalY + offsetY];
 			} else {
 				return [originalX, originalY];
 			}
 		});
-		renderedShape.points = movedPoints;
+		renderedShape.points = newPoints;
 	};
 
 	const finishDrag = () => {
