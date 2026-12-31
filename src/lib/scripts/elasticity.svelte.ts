@@ -1,0 +1,70 @@
+type Result = { ok: true; value: number } | { ok: false; reason: string };
+
+export const midpointElasticity = (
+	p1: number,
+	p2: number,
+	q1: number,
+	q2: number,
+	type: string
+): Result => {
+	// check if values are valid first
+	// input handles number format
+	if (q1 === 0 && q2 === 0) {
+		return { ok: false, reason: 'both quantities are zero' };
+	}
+	if (p1 === 0 && p2 === 0) {
+		return { ok: false, reason: 'both prices are zero' };
+	}
+	if (p1 === p2) {
+		if ((type === 'demand' || type === 'supply') && q1 !== q2) {
+			return { ok: true, value: Infinity };
+		} else {
+			return { ok: false, reason: 'price did not change' };
+		}
+	}
+
+	const dq = (q2 - q1) / ((q1 + q2) / 2);
+	const dp = (p2 - p1) / ((p1 + p2) / 2);
+	return { ok: true, value: dq / dp || 0 };
+};
+
+export const classifyElasticity = (type: string, value: number) => {
+	const rounded = Number(value.toFixed(5));
+	switch (type) {
+		case 'demand':
+		case 'supply': {
+			const size = Math.abs(rounded);
+			switch (size) {
+				case 0:
+					return 'perfectly inelastic';
+				case 1:
+					return 'unitary elastic';
+				case Infinity:
+					return 'perfectly elastic';
+			}
+			return size < 1 ? 'inelastic' : 'elastic';
+		}
+
+		case 'income':
+			if (rounded < 0) {
+				return 'inferior good';
+			} else if (rounded === 0) {
+				return 'demand does not respond to income';
+			} else if (rounded > 0 && rounded < 1) {
+				return 'normal good (necessity); income-inelastic';
+			} else if (rounded === 1) {
+				return 'normal good (unitary income elastic)';
+			} else {
+				return 'normal good (luxury); income-elastic';
+			}
+
+		case 'cross-price':
+			if (rounded < 0) {
+				return 'goods more likely substitutes';
+			} else if (rounded > 0) {
+				return 'goods more likely complements';
+			} else {
+				return 'goods unrelated';
+			}
+	}
+};

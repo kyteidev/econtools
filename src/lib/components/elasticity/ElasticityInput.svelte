@@ -5,6 +5,9 @@
 	import Switch from '../ui/Switch.svelte';
 
 	type Props = {
+		currentType: string;
+		elasticityTypes: string[];
+
 		currentMethod: string;
 		methods: string[];
 
@@ -19,6 +22,9 @@
 	};
 
 	let {
+		currentType = $bindable(),
+		elasticityTypes,
+
 		currentMethod = $bindable(),
 		methods,
 
@@ -58,13 +64,23 @@
 
 <div class="flex h-full w-lg flex-col gap-4 overflow-auto rounded-xl bg-base-200 p-4">
 	<h3 class="text-3xl">elasticity calculator</h3>
-	<Dropdown
-		size="w-48"
-		color="base-100"
-		placeholder="select method"
-		bind:value={currentMethod}
-		options={methods}
-	/>
+	<div class="flex w-full gap-2">
+		<Dropdown
+			size="w-44"
+			color="base-100"
+			placeholder="elasticity type"
+			bind:value={currentType}
+			options={elasticityTypes}
+		/>
+		<Dropdown
+			size="w-36"
+			color="base-100"
+			placeholder="method"
+			bind:value={currentMethod}
+			options={methods}
+		/>
+	</div>
+
 	<Separator />
 	{#if currentMethod}
 		<div class="grid w-full grid-cols-2 gap-4">
