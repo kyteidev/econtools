@@ -26,7 +26,7 @@
 	import QuickSettings from './settings/QuickSettings.svelte';
 	import { settingsManager } from '#lib/managers/settings.svelte.ts';
 	import GraphMarkings from './GraphMarkings.svelte';
-	import { scale } from 'svelte/transition';
+	import { fade, scale } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
 	import { clamp } from '#lib/helper.svelte.ts';
 
@@ -749,6 +749,7 @@
 						<!-- dash lines for control point of curve -->
 						{#if currentTool === 'select' && selectedShape && selectedShape.type === 'curve'}
 							<polyline
+								transition:fade|global={{ duration: 200, easing: cubicInOut }}
 								points={selectedShape.points.join(' ')}
 								fill="none"
 								stroke-width={1 / camera.zoom}
