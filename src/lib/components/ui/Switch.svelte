@@ -10,16 +10,9 @@
 	let { title, label, checked = $bindable(false), classes = '', color = '' }: Props = $props();
 </script>
 
-<div class="inline-flex items-center gap-3">
+<div class="inline-flex items-center gap-3" aria-label={title} {title}>
 	<label class="relative inline-flex cursor-pointer">
-		<input
-			type="checkbox"
-			role="switch"
-			aria-label={title}
-			{title}
-			bind:checked
-			class="peer sr-only"
-		/>
+		<input type="checkbox" role="switch" bind:checked class="peer sr-only" />
 		<span
 			aria-hidden="true"
 			class="{classes} relative h-6 w-12 shrink-0 rounded-full transition-colors
