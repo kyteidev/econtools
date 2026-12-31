@@ -16,7 +16,7 @@
 		value = $bindable(''),
 		placeholder = 'select',
 		options,
-		color = ''
+		color = 'base-200'
 	}: Props = $props();
 
 	let open = $state(false);
