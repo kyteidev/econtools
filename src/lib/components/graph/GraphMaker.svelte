@@ -767,7 +767,11 @@
 									cy={y}
 									r={SELECT_LINE_THICKNESS / 2 / camera.zoom}
 									stroke-width={SELECT_LINE_THICKNESS / 8 / camera.zoom}
-									class="transition-base origin-center cursor-move fill-gray-100 stroke-primary transform-fill hover:fill-primary-hover hover:stroke-primary-hover active:fill-primary active:stroke-primary"
+									class="transition-base origin-center cursor-move
+										  fill-gray-100 stroke-primary transform-fill
+									 		hover:fill-primary-hover hover:stroke-primary-hover
+									 		active:fill-primary active:stroke-primary
+									"
 								/>
 							{/each}
 						{/if}
