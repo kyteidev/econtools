@@ -36,7 +36,7 @@
 </script>
 
 <svelte:window {onpointerdown} {onkeydown} />
-<div bind:this={root} class="flex flex-col gap-2 rounded-xl {size}">
+<div bind:this={root} class="relative flex flex-col rounded-xl {size}">
 	<button
 		type="button"
 		aria-expanded={open}
@@ -50,7 +50,7 @@
 	{#if open}
 		<ul
 			transition:slide={{ duration: 200, easing: cubicInOut }}
-			class="w-full overflow-hidden rounded-xl shadow-xl {color}"
+			class="absolute top-full left-0 z-50 mt-2 w-full overflow-hidden rounded-xl shadow-xl {color}"
 		>
 			{#each options as option (option)}
 				<li>
