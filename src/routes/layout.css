@@ -48,3 +48,7 @@
 	--color-error-hover: var(--error-hover);
 	--color-link: var(--link);
 }
+
+.transition-base {
+	@apply transition duration-200 ease-in-out;
+}

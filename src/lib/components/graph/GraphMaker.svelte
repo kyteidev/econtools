@@ -26,6 +26,8 @@
 	import QuickSettings from './settings/QuickSettings.svelte';
 	import { settingsManager } from '#lib/managers/settings.svelte.ts';
 	import GraphMarkings from './GraphMarkings.svelte';
+	import { scale } from 'svelte/transition';
+	import { cubicInOut } from 'svelte/easing';
 
 	type Tool =
 		| 'select'
@@ -61,6 +63,7 @@
 	const MAX_ZOOM = 4;
 	const MIN_LINE_LENGTH = 20;
 	const LINE_THICKNESS = 3;
+	const SELECT_LINE_THICKNESS = 16;
 
 	// camera and grid
 	const WIDTH = 1000;
@@ -78,6 +81,7 @@
 	let currentTool = $state<Tool>('select');
 	let panning = $state<boolean>(false);
 	let drawing = $state<boolean>(false);
+	let dragging = $state(false);
 
 	// shape stuff¶
 	let shapes = $state<Shape[]>([]);
@@ -85,6 +89,10 @@
 	let pastShapes = $state<Shape[][]>([]);
 	let futureShapes = $state<Shape[][]>([]);
 	let shapeId = 0;
+
+	let selectedId = $state<number | null>(null);
+	let selectedShape = $derived(shapes.find((shape) => shape.id === selectedId));
+	let draggedShape: { shape: Shape; handle: number | null; startPos: Point } | null = null;
 
 	// arrows
 	const ARROW_SIZE = 4;
@@ -131,7 +139,11 @@
 		label: 'cursor-text'
 	};
 	let cursor = $derived(
-		panning ? 'cursor-grabbing' : (toolCursors[currentTool] ?? 'cursor-default')
+		panning
+			? 'cursor-grabbing'
+			: dragging
+				? 'cursor-move'
+				: (toolCursors[currentTool] ?? 'cursor-default')
 	);
 	let cursorX = $state(0);
 	let cursorY = $state(0);
@@ -191,11 +203,94 @@
 	};
 
 	// drawing
-	const cancelDraw = () => {
+	const startDrag = (e: SvgPointer) => {
+		const target = e.target as Element;
+		const shapeId = target.getAttribute('data-shape-id');
+		let handle: string | number | null = target.getAttribute('data-handle');
+
+		if (handle !== null) {
+			handle = Number(handle);
+		} else if (shapeId !== null) {
+			selectedId = Number(shapeId);
+		} else {
+			// clicked on blank part
+			selectedId = null;
+			return;
+		}
+
+		// this shit should never be undefined
+		const shape = shapes.find((shape) => shape.id === selectedId);
+		if (!shape) return; // include this to make typescript happy
+
+		e.preventDefault();
+		e.currentTarget.setPointerCapture(e.pointerId);
+		if (document.activeElement instanceof HTMLElement) {
+			document.activeElement.blur();
+		}
+
+		draggedShape = {
+			shape: $state.snapshot(shape),
+			startPos: screenToGrid(screenPoint(e)),
+			handle: handle
+		};
+	};
+
+	const handleDrag = (e: SvgPointer) => {
+		if (!draggedShape) return;
+
+		const [startX, startY] = draggedShape.startPos;
+		const originalShape = draggedShape.shape;
+		const handle = draggedShape.handle;
+
+		const [mouseX, mouseY] = screenToGrid(screenPoint(e));
+		let [offsetX, offsetY] = [mouseX - startX, mouseY - startY];
+
+		const renderedShape = shapes.find((shape) => shape.id === originalShape.id);
+		if (!renderedShape) return;
+
+		const movedPoints = originalShape.points.map(([originalX, originalY], handleIndex): Point => {
+			if (handle === null || handleIndex === handle) {
+				return [originalX + offsetX, originalY + offsetY];
+			} else {
+				return [originalX, originalY];
+			}
+		});
+		renderedShape.points = movedPoints;
+	};
+
+	const finishDrag = () => {
+		if (!draggedShape) return;
+
+		const originalShape = draggedShape.shape;
+		const currentShapes = $state.snapshot(shapes);
+		const movedShape = currentShapes.find((shape) => shape.id === originalShape.id);
+
+		if (movedShape && movedShape.points !== originalShape.points) {
+			pastShapes.push(
+				currentShapes.map((shape) => (shape.id === originalShape.id ? originalShape : shape))
+			);
+			futureShapes = [];
+		}
+		draggedShape = null;
+	};
+
+	const cancelAction = () => {
 		lastPos = null;
 		panning = false;
 		drawing = false;
 		draftShape = null;
+		dragging = false;
+
+		if (draggedShape) {
+			// why the fuck does assigning draggedShape to another variable work but directly accessing it can return null value?????
+			// gotta make typescript happy i guess
+			const originalShape = draggedShape.shape;
+			const shape = shapes.find((shape) => shape.id === originalShape.id);
+			if (shape) {
+				shape.points = originalShape.points;
+			}
+			draggedShape = null;
+		}
 	};
 
 	const processShape = (shape: Shape): Point[] => {
@@ -218,6 +313,12 @@
 	};
 	// events
 	const onpointerdown = (e: SvgPointer) => {
+		dragging = currentTool === 'select' && e.button === 0;
+		if (dragging) {
+			startDrag(e);
+			return;
+		}
+
 		panning = e.button === 1 || (e.button === 0 && currentTool === 'pan');
 
 		let drawTool = null;
@@ -253,6 +354,10 @@
 	};
 
 	const onpointerup = () => {
+		if (dragging) {
+			finishDrag();
+		}
+
 		if (draftShape) {
 			const [[x1, y1], [x2, y2]] = draftShape.points;
 			const shapeLength = Math.hypot(x2 - x1, y2 - y1);
@@ -261,23 +366,28 @@
 				shapes.push(draftShape);
 			}
 		}
-		cancelDraw();
+		cancelAction();
 	};
 
 	const onpointercancel = () => {
-		cancelDraw();
+		cancelAction();
 	};
 
 	const onpointermove = (e: SvgPointer) => {
 		// cancel draw if pressing RMB
-		if (drawing && e.button === 2) {
+		if ((drawing || dragging) && e.button === 2) {
 			e.preventDefault();
-			cancelDraw();
+			cancelAction();
 			return;
 		}
 
 		// store cursor position
 		[cursorX, cursorY] = screenToGrid(screenPoint(e));
+
+		if (dragging) {
+			handleDrag(e);
+			return;
+		}
 
 		if (panning && lastPos) {
 			camera.x += e.clientX - lastPos.x;
@@ -309,10 +419,20 @@
 			return;
 
 		const key = e.key.toLowerCase();
+		if (dragging && key === 'escape') {
+			cancelAction();
+			return;
+		}
+
 		if (e.ctrlKey || e.metaKey) {
 			// undo and redo
 			if (key === 'z') {
-				if (e.shiftKey) {
+				if (dragging) {
+					cancelAction();
+					return;
+				}
+
+				if (e.shiftKey && !dragging) {
 					redo();
 				} else {
 					undo();
@@ -532,6 +652,7 @@
 									<path d="M 0 0 L 10 5 L 0 10 z" fill={shape.color} />
 								</marker>
 							{/if}
+
 							<polyline
 								points={processShape(shape).join(' ')}
 								fill="none"
@@ -540,6 +661,19 @@
 								stroke-linecap="round"
 								marker-end={shape.type === 'arrow' ? `url(#shape-arrow-${shape.id})` : undefined}
 							/>
+
+							<!-- makes it easier to click shapes -->
+							{#if currentTool === 'select'}
+								<polyline
+									data-shape-id={shape.id}
+									points={processShape(shape).join(' ')}
+									fill="none"
+									stroke-width={SELECT_LINE_THICKNESS / camera.zoom}
+									stroke-linecap="round"
+									class="transition-base cursor-move stroke-primary
+									{selectedShape && selectedShape.id === shape.id ? 'opacity-25' : 'opacity-0'}"
+								/>
+							{/if}
 						{/each}
 
 						<!-- other stuff like QOL stuff idk -->
@@ -571,6 +705,21 @@
 								stroke-width={3 / camera.zoom}
 							/>
 							<circle cx={cursorX} cy={cursorY} r={3 / camera.zoom} fill={currentColor} />
+						{/if}
+
+						<!-- handle points for shapes -->
+						{#if currentTool === 'select' && selectedShape}
+							{#each selectedShape.points as [x, y], index (index)}
+								<circle
+									transition:scale|global={{ start: 0.9, duration: 200, easing: cubicInOut }}
+									data-handle={index}
+									cx={x}
+									cy={y}
+									r={SELECT_LINE_THICKNESS / 2 / camera.zoom}
+									stroke-width={SELECT_LINE_THICKNESS / 8 / camera.zoom}
+									class="origin-center cursor-move fill-gray-100 stroke-primary transform-fill"
+								/>
+							{/each}
 						{/if}
 					</g>
 				</svg>
