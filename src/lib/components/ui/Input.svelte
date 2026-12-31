@@ -49,6 +49,7 @@
 	<input
 		{name}
 		{placeholder}
+		title={name}
 		aria-label={name}
 		bind:value
 		minlength={minLength}
