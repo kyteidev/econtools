@@ -274,7 +274,8 @@
 		const currentShapes = $state.snapshot(shapes);
 		const movedShape = currentShapes.find((shape) => shape.id === originalShape.id);
 
-		if (movedShape && movedShape.points !== originalShape.points) {
+		// needs to compare values of movedShape.points and originalShape.points
+		if (movedShape && String(movedShape.points) !== String(originalShape.points)) {
 			pastShapes.push(
 				currentShapes.map((shape) => (shape.id === originalShape.id ? originalShape : shape))
 			);
