@@ -28,7 +28,7 @@
 	import GraphMarkings from './GraphMarkings.svelte';
 	import { fade, scale } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
-	import { clamp } from '#lib/helper.svelte.ts';
+	import { clamp } from '#lib/scripts/helper.svelte.ts';
 	import FullSettings from './settings/FullSettings.svelte';
 
 	type Tool =
