@@ -200,7 +200,7 @@
 	};
 
 	const inBounds = ([x, y]: Point): boolean => {
-		return x > 0 && x < WIDTH && y > 0 && y < HEIGHT;
+		return x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT;
 	};
 
 	// drawing
