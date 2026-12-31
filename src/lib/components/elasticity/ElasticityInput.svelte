@@ -94,7 +94,6 @@
 						color="base-100"
 						pattern="(\d+(\.\d*)?|\.\d+)"
 						errorMessage="please enter a valid number"
-						required
 						bind:value={get, set}
 					/>
 				</div>
