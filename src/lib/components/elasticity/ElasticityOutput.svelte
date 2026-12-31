@@ -22,11 +22,15 @@
 		finalQuantity
 	}: Props = $props();
 
-	let elasticity = $derived.by(() => {
-		const inputs = [initialPrice, finalPrice, initialQuantity, finalQuantity];
-		const [p1, p2, q1, q2] = inputs.map(Number);
-		return midpointElasticity(p1, p2, q1, q2, currentType);
-	});
+	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
+	const [p1, p2, q1, q2] = $derived(inputs.map(Number));
+	const elasticity = $derived(midpointElasticity(p1, p2, q1, q2, currentType));
+
+	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
+	const finalRevenue = $derived((Number(finalPrice) * Number(finalQuantity)).toFixed(2));
+	const revenueChange = $derived(
+		(((Number(finalRevenue) - Number(initialRevenue)) / Number(initialRevenue)) * 100).toFixed(2)
+	);
 </script>
 
 <div class="flex h-full w-lg items-center justify-center overflow-auto rounded-xl bg-base-200 p-4">
@@ -34,17 +38,22 @@
 		<p class="text-2xl">select a method to continue</p>
 	{:else if !currentType}
 		<p class="text-2xl">select elasticity type to continue</p>
-	{/if}
-
-	{#if currentType}
+	{:else if [p1, p2, q1, q2].some(Number.isNaN)}
+		<p class="text-2xl text-error">error: invalid number</p>
+	{:else}
 		{#if currentMethod === 'midpoint'}
 			{#if elasticity.ok}
-				<div class="flex h-full w-full flex-col gap-4">
+				<div class="flex h-full w-full flex-col gap-4 text-2xl">
 					<div>
-						<h3 class="text-2xl">{elasticityLabels[currentType]}: {elasticity.value.toFixed(2)}</h3>
-						<p class="opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
+						<h3>{elasticityLabels[currentType]}: {elasticity.value.toFixed(2)}</h3>
+						<p class="text-base opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
 					</div>
-					<Separator />
+					<Separator label="revenue" />
+					<div>
+						<h3>initial revenue: {initialRevenue}</h3>
+						<h3>final revenue: {finalRevenue}</h3>
+						<h3>revenue change: {revenueChange}%</h3>
+					</div>
 				</div>
 			{:else}
 				<div class="flex h-full w-full items-center justify-center">
