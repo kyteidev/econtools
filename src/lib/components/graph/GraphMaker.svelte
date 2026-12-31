@@ -313,6 +313,9 @@
 		const lengthX = x2 - x1;
 		const lengthY = y2 - y1;
 		const length = Math.hypot(lengthX, lengthY);
+		if (length === 0) {
+			return shape.points;
+		}
 
 		const lengthRatio = (length - ARROW_OVERHANG) / length;
 
