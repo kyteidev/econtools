@@ -82,17 +82,17 @@
 		},
 		{
 			get label() {
-				return `initial ${qLabel}`;
-			},
-			get: () => initialQuantity,
-			set: (value: string) => (initialQuantity = value)
-		},
-		{
-			get label() {
 				return `final ${xLabel}`;
 			},
 			get: () => finalPrice,
 			set: (value: string) => (finalPrice = value)
+		},
+		{
+			get label() {
+				return `initial ${qLabel}`;
+			},
+			get: () => initialQuantity,
+			set: (value: string) => (initialQuantity = value)
 		},
 		{
 			get label() {
