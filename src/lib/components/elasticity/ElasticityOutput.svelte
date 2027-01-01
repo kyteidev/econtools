@@ -98,7 +98,7 @@
 						<h3>{elasticityLabels[currentType]}: {elasticity.value.toFixed(2)}</h3>
 						<p class="text-base opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
 					</div>
-					{#if showRevenue}
+					{#if showRevenue && currentType === 'demand'}
 						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
 							<Separator label="revenue" />
 							<div class="mt-4">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fade } from 'svelte/transition';
 	import Dropdown from '../ui/Dropdown.svelte';
 	import Input from '../ui/Input.svelte';
 	import Separator from '../ui/Separator.svelte';
@@ -111,12 +112,16 @@
 				color="bg-base-100 hover:bg-base-50"
 				bind:checked={showSteps}
 			/>
-			<Switch
-				title="Toggle revenue"
-				label="show revenue"
-				color="bg-base-100 hover:bg-base-50"
-				bind:checked={showRevenue}
-			/>
+			{#if currentType === 'demand'}
+				<div class="flex" transition:fade={{ duration: 200 }}>
+					<Switch
+						title="Toggle revenue"
+						label="show revenue"
+						color="bg-base-100 hover:bg-base-50"
+						bind:checked={showRevenue}
+					/>
+				</div>
+			{/if}
 		</div>
 	{/if}
 </div>
