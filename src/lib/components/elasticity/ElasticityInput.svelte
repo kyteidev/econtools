@@ -128,7 +128,7 @@
 	</div>
 
 	<div
-		class="shrink-0 overflow-hidden transition-[height] duration-200 ease-in-out"
+		class="shrink-0 transition-[height] duration-200 ease-in-out"
 		style="height: {`${bodyHeight}px`};"
 	>
 		<div class="flex flex-col gap-4" bind:clientHeight={bodyHeight}>
@@ -205,9 +205,9 @@
 							/>
 						</div>
 						<div class="flex flex-col gap-2">
-							<p class="ml-2">slope</p>
+							<p class="ml-2">slope (∆Q/∆P)</p>
 							<Input
-								name="slope"
+								name="slope (∆Q/∆P)"
 								placeholder="0"
 								size="w-full h-8"
 								color="base-100"
