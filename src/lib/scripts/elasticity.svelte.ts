@@ -48,6 +48,26 @@ export const elasticity = (
 	return { ok: true, value: dq / dp || 0 };
 };
 
+export const elasticityPercent = (dp: number, dq: number, currentType: string): Result => {
+	if (dp === 0) {
+		if ((currentType === 'demand' || currentType === 'supply') && dq !== 0) {
+			return { ok: true, value: Infinity };
+		} else {
+			return { ok: false, reason: 'division by zero' };
+		}
+	} else {
+		return { ok: true, value: dq / dp || 0 };
+	}
+};
+
+export const elasticityPoint = (p1: number, q1: number, slope: string): Result => {
+	if (q1 === 0) {
+		return { ok: false, reason: 'quantity is zero' };
+	} else {
+		return { ok: true, value: (Number(slope) * p1) / q1 || 0 };
+	}
+};
+
 export const classifyElasticity = (type: string, value: number) => {
 	const rounded = Number(value.toFixed(5));
 	switch (type) {

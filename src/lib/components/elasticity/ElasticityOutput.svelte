@@ -3,7 +3,9 @@
 		classifyElasticity,
 		midpointValueChange,
 		percentageValueChange,
-		elasticity
+		elasticity,
+		elasticityPercent,
+		elasticityPoint
 	} from '#lib/scripts/elasticity.svelte.ts';
 	import { renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
 	import { slide } from 'svelte/transition';
@@ -48,15 +50,18 @@
 		showMagnitude && (currentType === 'demand' || currentType === 'supply')
 	);
 
-	const isPercentMethod = $derived(currentMethod === 'from % change');
-	const isPointMethod = $derived(currentMethod === 'point elasticity');
-	const inputs = $derived(
-		isPointMethod
-			? [initialPrice, initialQuantity, slope]
-			: isPercentMethod
-				? [initialChangeX, initialChangeQ]
-				: [initialPrice, finalPrice, initialQuantity, finalQuantity]
-	);
+	const inputs = $derived.by(() => {
+		switch (currentMethod) {
+			case 'midpoint':
+			case 'simple percentage':
+				return [initialPrice, finalPrice, initialQuantity, finalQuantity];
+			case 'from % change':
+				return [initialChangeX, initialChangeQ];
+			case 'point elasticity':
+				return [initialPrice, initialQuantity, slope];
+		}
+		return [];
+	});
 	const [p1, p2, q1, q2] = $derived(
 		[initialPrice, finalPrice, initialQuantity, finalQuantity].map(Number)
 	);
@@ -64,8 +69,12 @@
 	const valueChange = $derived(
 		currentMethod === 'midpoint' ? midpointValueChange : percentageValueChange
 	);
-	const dp = $derived(isPercentMethod ? Number(initialChangeX) / 100 : valueChange(p1, p2));
-	const dq = $derived(isPercentMethod ? Number(initialChangeQ) / 100 : valueChange(q1, q2));
+	const dp = $derived(
+		currentMethod === 'from % change' ? Number(initialChangeX) / 100 : valueChange(p1, p2)
+	);
+	const dq = $derived(
+		currentMethod === 'from % change' ? Number(initialChangeQ) / 100 : valueChange(q1, q2)
+	);
 
 	const result: ElasticityResult = $derived.by(() => {
 		if (inputs.some((value: string) => value === '')) {
@@ -76,34 +85,41 @@
 			return { ok: false, reason: 'invalid number' };
 		}
 
-		const changeDirection = isPointMethod
-			? Number(slope)
-			: isPercentMethod
-				? dp * dq
-				: (p2 - p1) * (q2 - q1);
+		let changeDirection = 0;
+		switch (currentMethod) {
+			case 'midpoint':
+			case 'simple percentage':
+				changeDirection = (p2 - p1) * (q2 - q1);
+				break;
+			case 'from % change':
+				changeDirection = dp * dq;
+				break;
+			case 'point elasticity':
+				changeDirection = Number(slope);
+				break;
+		}
+
 		if (currentType === 'demand' && changeDirection > 0) {
 			return { ok: false, reason: "inputs don't follow law of demand" };
 		}
 		if (currentType === 'supply' && changeDirection < 0) {
 			return { ok: false, reason: "inputs don't follow law of supply" };
 		}
-
-		if (isPointMethod) {
-			if (q1 === 0) return { ok: false, reason: 'quantity is zero' };
-			return { ok: true, value: (Number(slope) * p1) / q1 || 0 };
+		if (changeDirection === 0) {
+			return { ok: false, reason: 'internal error' };
 		}
 
-		if (!isPercentMethod) {
-			return elasticity(p1, p2, q1, q2, currentType, currentMethod);
-		} else if (dp === 0) {
-			if ((currentType === 'demand' || currentType === 'supply') && dq !== 0) {
-				return { ok: true, value: Infinity };
-			} else {
-				return { ok: false, reason: 'division by zero' };
-			}
-		} else {
-			return { ok: true, value: dq / dp || 0 };
+		switch (currentMethod) {
+			case 'midpoint':
+			case 'simple percentage':
+				return elasticity(p1, p2, q1, q2, currentType, currentMethod);
+			case 'from % change':
+				return elasticityPercent(dp, dq, currentType);
+			case 'point elasticity':
+				return elasticityPoint(p1, q1, slope);
 		}
+
+		return { ok: false, reason: 'unknown method' };
 	});
 
 	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
@@ -138,23 +154,25 @@
 				? `(${initialQuantity} + ${finalQuantity}) / 2`
 				: initialQuantity;
 
-		if (isPointMethod) {
-			return [
-				String.raw`\text{${label}} = \frac{dQ}{d${x}} \times \frac{${x}}{Q} = ${slope} \times \frac{${initialPrice}}{${initialQuantity}} = ${value}${magnitude}`
-			];
+		switch (currentMethod) {
+			case 'midpoint':
+			case 'simple percentage':
+				return [
+					String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentLatex(dp)}`,
+					String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentLatex(dq)}`,
+					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
+				];
+			case 'from % change':
+				return [
+					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
+				];
+			case 'point elasticity':
+				return [
+					String.raw`\text{${label}} = \frac{dQ}{d${x}} \times \frac{${x}}{Q} = ${slope} \times \frac{${initialPrice}}{${initialQuantity}} = ${value}${magnitude}`
+				];
 		}
 
-		if (isPercentMethod) {
-			return [
-				String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
-			];
-		}
-
-		return [
-			String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentLatex(dp)}`,
-			String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentLatex(dq)}`,
-			String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
-		];
+		return [];
 	});
 </script>
 
