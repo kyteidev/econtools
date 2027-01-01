@@ -135,13 +135,13 @@
 </script>
 
 <div class="flex min-h-96 w-full max-w-xl min-w-0 rounded-xl bg-base-200 p-4 lg:flex-1">
-	{#if !currentMethod}
-		<div class="flex w-full items-center justify-center">
-			<p class="text-2xl">select a method to continue</p>
-		</div>
-	{:else if !currentType}
+	{#if !currentType}
 		<div class="flex w-full items-center justify-center">
 			<p class="text-2xl">select elasticity type to continue</p>
+		</div>
+	{:else if !currentMethod}
+		<div class="flex w-full items-center justify-center">
+			<p class="text-2xl">select a method to continue</p>
 		</div>
 	{:else if [p1, p2, q1, q2].some(Number.isNaN)}
 		<div class="flex w-full items-center justify-center">
