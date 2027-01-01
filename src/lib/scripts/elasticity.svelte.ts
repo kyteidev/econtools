@@ -64,7 +64,8 @@ export const elasticityPoint = (p1: number, q1: number, slope: string): Result =
 	if (q1 === 0) {
 		return { ok: false, reason: 'quantity is zero' };
 	} else {
-		return { ok: true, value: (Number(slope) * p1) / q1 || 0 };
+		// return 0 instead of -0, but return NaN as well: don't replace it with 0
+		return { ok: true, value: (Number(slope) * p1) / q1 + 0 };
 	}
 };
 
