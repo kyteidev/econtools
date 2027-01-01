@@ -22,6 +22,7 @@
 		initialChangeQ: string;
 
 		slope: string;
+		intercept: string;
 
 		// options
 		showSteps: boolean;
@@ -46,6 +47,7 @@
 		initialChangeQ = $bindable(),
 
 		slope = $bindable(),
+		intercept = $bindable(),
 
 		// options
 		showSteps = $bindable(),
@@ -69,6 +71,17 @@
 			return 'quantity of good A';
 		} else {
 			return 'quantity';
+		}
+	});
+	const xSymbol = $derived.by(() => {
+		switch (currentType) {
+			case 'demand':
+			case 'supply':
+				return 'P';
+			case 'income':
+				return 'Y';
+			case 'cross-price':
+				return 'PB';
 		}
 	});
 
@@ -103,6 +116,30 @@
 		}
 	];
 
+	// for point elasticity method; auto update intercept/slope as only one is required for calculation
+	let inputSource = $state<'intercept' | 'slope'>('intercept');
+	$effect(() => {
+		if (currentMethod !== 'point elasticity') return;
+
+		const format = (value: number) => {
+			if (!Number.isFinite(value)) {
+				return '';
+			} else {
+				const text = value.toFixed(6).replace(/\.?0+$/, '');
+				return text === '-0' ? '0' : text;
+			}
+		};
+
+		const x = Number(initialPrice);
+		const q = Number(initialQuantity);
+
+		if (inputSource === 'intercept') {
+			slope = format((q - Number(intercept)) / x);
+		} else {
+			intercept = format(q - Number(slope) * x);
+		}
+	});
+
 	let bodyHeight = $state(0);
 </script>
 
@@ -134,6 +171,7 @@
 		<div class="flex flex-col gap-4" bind:clientHeight={bodyHeight}>
 			<Separator />
 			{#if currentMethod && currentType}
+				<!-- inputs -->
 				{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
 					<div class="grid w-full grid-cols-2 gap-4">
 						{#each midpointFields as { label, get, set }, index (index)}
@@ -179,45 +217,76 @@
 						</div>
 					</div>
 				{:else if currentMethod === 'point elasticity'}
-					<div class="grid w-full grid-cols-2 gap-4">
-						<div class="flex flex-col gap-2">
-							<p class="ml-2">{xLabel}</p>
-							<Input
-								name={`${xLabel}`}
-								placeholder="0"
-								size="w-full h-8"
-								color="base-100"
-								pattern="(\d+(\.\d*)?|\.\d+)"
-								errorMessage="please enter a valid number"
-								bind:value={initialPrice}
-							/>
+					<div class="flex flex-col gap-2">
+						<div class="grid w-full grid-cols-2 gap-4">
+							<div class="flex flex-col gap-2">
+								<p class="ml-2">{xLabel}</p>
+								<Input
+									name={`${xLabel}`}
+									placeholder="0"
+									size="w-full h-8"
+									color="base-100"
+									pattern="(\d+(\.\d*)?|\.\d+)"
+									errorMessage="please enter a valid number"
+									bind:value={initialPrice}
+								/>
+							</div>
+							<div class="flex flex-col gap-2">
+								<p class="ml-2">{qLabel}</p>
+								<Input
+									name={`${qLabel}`}
+									placeholder="0"
+									size="w-full h-8"
+									color="base-100"
+									pattern="(\d+(\.\d*)?|\.\d+)"
+									errorMessage="please enter a valid number"
+									bind:value={initialQuantity}
+								/>
+							</div>
+							<div class="flex flex-col gap-2">
+								<p class="ml-2">a (intercept)</p>
+								<Input
+									name="intercept"
+									placeholder="0"
+									size="w-full h-8"
+									color="base-100"
+									pattern="-?(\d+(\.\d*)?|\.\d+)"
+									errorMessage="please enter a valid number"
+									bind:value={
+										() => intercept,
+										(value) => {
+											inputSource = 'intercept';
+											intercept = value;
+										}
+									}
+								/>
+							</div>
+							<div class="flex flex-col gap-2">
+								<p class="ml-2">b (slope)</p>
+								<Input
+									name="b (slope)"
+									placeholder="0"
+									size="w-full h-8"
+									color="base-100"
+									pattern="-?(\d+(\.\d*)?|\.\d+)"
+									errorMessage="please enter a valid number"
+									bind:value={
+										() => slope,
+										(value) => {
+											inputSource = 'slope';
+											slope = value;
+										}
+									}
+								/>
+							</div>
 						</div>
-						<div class="flex flex-col gap-2">
-							<p class="ml-2">{qLabel}</p>
-							<Input
-								name={`${qLabel}`}
-								placeholder="0"
-								size="w-full h-8"
-								color="base-100"
-								pattern="(\d+(\.\d*)?|\.\d+)"
-								errorMessage="please enter a valid number"
-								bind:value={initialQuantity}
-							/>
-						</div>
-						<div class="flex flex-col gap-2">
-							<p class="ml-2">slope (∆Q/∆P)</p>
-							<Input
-								name="slope (∆Q/∆P)"
-								placeholder="0"
-								size="w-full h-8"
-								color="base-100"
-								pattern="-?(\d+(\.\d*)?|\.\d+)"
-								errorMessage="please enter a valid number"
-								bind:value={slope}
-							/>
-						</div>
+						<p class="ml-2 text-sm opacity-50">
+							Format: Q = a + b × {xSymbol}
+						</p>
 					</div>
 				{/if}
+
+				<!-- options -->
 				<Separator label="options" />
 				<div class="grid w-full grid-cols-2 gap-4">
 					<Switch

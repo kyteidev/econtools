@@ -24,6 +24,7 @@
 	let initialChangeQ = $state('');
 
 	let slope = $state('');
+	let intercept = $state('');
 
 	// options
 	let showSteps = $state(true);
@@ -46,6 +47,7 @@
 		bind:initialChangeX
 		bind:initialChangeQ
 		bind:slope
+		bind:intercept
 		bind:showSteps
 		bind:showRevenue
 		bind:showMagnitude
