@@ -47,7 +47,7 @@
 	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
 	const finalRevenue = $derived((Number(finalPrice) * Number(finalQuantity)).toFixed(2));
 	const revenueChange = $derived(
-		toPercent((Number(finalRevenue) - Number(initialRevenue)) / Number(initialRevenue))
+		p1 * q1 === 0 ? 'undefined' : toPercent((p2 * q2 - p1 * q1) / (p1 * q1))
 	);
 
 	const dp = $derived(valueChange(p1, p2));
