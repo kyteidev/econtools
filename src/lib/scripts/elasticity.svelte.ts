@@ -109,3 +109,15 @@ export const classifyElasticity = (type: string, value: number) => {
 			}
 	}
 };
+
+export const xSymbol = (currentType: string, tex = false) => {
+	switch (currentType) {
+		case 'demand':
+		case 'supply':
+			return 'P';
+		case 'income':
+			return 'Y';
+		case 'cross-price':
+			return tex ? 'P_B' : 'PB';
+	}
+};
