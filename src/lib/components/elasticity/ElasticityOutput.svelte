@@ -105,9 +105,6 @@
 		if (currentType === 'supply' && changeDirection < 0) {
 			return { ok: false, reason: "inputs don't follow law of supply" };
 		}
-		if (changeDirection === 0) {
-			return { ok: false, reason: 'internal error' };
-		}
 
 		switch (currentMethod) {
 			case 'midpoint':
