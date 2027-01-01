@@ -102,6 +102,11 @@
 			{/each}
 		</div>
 		<Separator label="options" />
-		<Switch title="Toggle steps" label="show steps" bind:checked={showSteps} />
+		<Switch
+			title="Toggle steps"
+			label="show steps"
+			color="bg-base-100 hover:bg-base-50"
+			bind:checked={showSteps}
+		/>
 	{/if}
 </div>
