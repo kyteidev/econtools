@@ -22,6 +22,7 @@
 
 	// options
 	let showSteps = $state(true);
+	let showRevenue = $state(true);
 </script>
 
 <div
@@ -37,6 +38,7 @@
 		bind:finalPrice
 		bind:finalQuantity
 		bind:showSteps
+		bind:showRevenue
 	/>
 	<ElasticityOutput
 		{currentMethod}
@@ -47,5 +49,6 @@
 		{finalPrice}
 		{finalQuantity}
 		{showSteps}
+		{showRevenue}
 	/>
 </div>

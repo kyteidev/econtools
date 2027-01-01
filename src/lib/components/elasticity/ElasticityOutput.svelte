@@ -18,6 +18,7 @@
 		finalPrice: string;
 		finalQuantity: string;
 		showSteps: boolean;
+		showRevenue: boolean;
 	};
 
 	type ElasticityResult = { ok: true; value: number } | { ok: false; reason: string };
@@ -30,7 +31,8 @@
 		initialQuantity,
 		finalPrice,
 		finalQuantity,
-		showSteps
+		showSteps,
+		showRevenue
 	}: Props = $props();
 
 	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
@@ -91,24 +93,30 @@
 	{:else}
 		{#if currentMethod === 'midpoint'}
 			{#if elasticity.ok}
-				<div class="flex w-full min-w-0 flex-col gap-4 text-2xl">
+				<div class="flex w-full min-w-0 flex-col text-2xl">
 					<div>
 						<h3>{elasticityLabels[currentType]}: {elasticity.value.toFixed(2)}</h3>
 						<p class="text-base opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
 					</div>
-					<Separator label="revenue" />
-					<div>
-						<h3>initial revenue: {initialRevenue}</h3>
-						<h3>final revenue: {finalRevenue}</h3>
-						<h3>%∆R: {revenueChange}</h3>
+					{#if showRevenue}
+						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
+							<Separator label="revenue" />
+							<div class="mt-4">
+								<h3>initial revenue: {initialRevenue}</h3>
+								<h3>final revenue: {finalRevenue}</h3>
+								<h3>%∆R: {revenueChange}</h3>
+							</div>
+						</div>
+					{/if}
+					<div class="mt-4">
+						<Separator label="% change" />
 					</div>
-					<Separator label="% change" />
-					<div>
+					<div class="mt-4">
 						<h3>%∆P: {priceChange}</h3>
 						<h3>%∆Q: {quantityChange}</h3>
 					</div>
 					{#if showSteps}
-						<div class="flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
+						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
 							<Separator label="steps" />
 							{#each steps as step (step)}
 								<div

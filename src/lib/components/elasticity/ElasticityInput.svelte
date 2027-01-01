@@ -19,6 +19,7 @@
 
 		// options
 		showSteps: boolean;
+		showRevenue: boolean;
 	};
 
 	let {
@@ -35,7 +36,8 @@
 		finalQuantity = $bindable(),
 
 		// options
-		showSteps = $bindable()
+		showSteps = $bindable(),
+		showRevenue = $bindable()
 	}: Props = $props();
 
 	const midpointFields = [
@@ -102,11 +104,19 @@
 			{/each}
 		</div>
 		<Separator label="options" />
-		<Switch
-			title="Toggle steps"
-			label="show steps"
-			color="bg-base-100 hover:bg-base-50"
-			bind:checked={showSteps}
-		/>
+		<div class="grid w-full grid-cols-2 gap-4">
+			<Switch
+				title="Toggle steps"
+				label="show steps"
+				color="bg-base-100 hover:bg-base-50"
+				bind:checked={showSteps}
+			/>
+			<Switch
+				title="Toggle revenue"
+				label="show revenue"
+				color="bg-base-100 hover:bg-base-50"
+				bind:checked={showRevenue}
+			/>
+		</div>
 	{/if}
 </div>
