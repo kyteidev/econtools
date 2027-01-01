@@ -154,7 +154,9 @@
 					<div>
 						<h3>
 							{useMagnitude ? `|${elasticityLabels[currentType]}|` : elasticityLabels[currentType]}:
-							{(useMagnitude ? Math.abs(result.value) : result.value).toFixed(2)}
+							{result.value === Infinity
+								? '∞'
+								: (useMagnitude ? Math.abs(result.value) : result.value).toFixed(2)}
 						</h3>
 						<p class="text-base opacity-50">{classifyElasticity(currentType, result.value)}</p>
 					</div>
