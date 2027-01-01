@@ -4,10 +4,6 @@ export const clamp = (value: number, min: number, max: number) => {
 	return Math.min(max, Math.max(min, value));
 };
 
-export const isNull = (value: unknown) => {
-	return value === null;
-};
-
 export const toPercent = (value: number) => {
 	return `${(value * 100).toFixed(2)}%`;
 };

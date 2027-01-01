@@ -5,7 +5,7 @@
 		percentageValueChange,
 		elasticity
 	} from '#lib/scripts/elasticity.svelte.ts';
-	import { isNull, renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
+	import { renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
 	import { slide } from 'svelte/transition';
 	import Separator from '../ui/Separator.svelte';
 	import 'katex/dist/katex.min.css';
@@ -109,10 +109,6 @@
 	{:else if [p1, p2, q1, q2].some(Number.isNaN)}
 		<div class="flex w-full items-center justify-center">
 			<p class="text-2xl text-error">error: invalid number</p>
-		</div>
-	{:else if [initialPrice, finalPrice, q1, q2].some(isNull)}
-		<div class="flex w-full items-center justify-center">
-			<p class="text-2xl text-error">error: one or more fields are empty</p>
 		</div>
 	{:else}
 		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
