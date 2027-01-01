@@ -43,24 +43,51 @@
 		showMagnitude = $bindable()
 	}: Props = $props();
 
+	const xLabel = $derived.by(() => {
+		switch (currentType) {
+			case 'demand':
+			case 'supply':
+				return 'price';
+			case 'income':
+				return 'income';
+			case 'cross-price':
+				return 'price of good B';
+		}
+	});
+	const qLabel = $derived.by(() => {
+		if (currentType === 'cross-price') {
+			return 'quantity of good A';
+		} else {
+			return 'quantity';
+		}
+	});
+
 	const midpointFields = [
 		{
-			label: 'initial price',
+			get label() {
+				return `initial ${xLabel}`;
+			},
 			get: () => initialPrice,
 			set: (value: string) => (initialPrice = value)
 		},
 		{
-			label: 'initial quantity',
+			get label() {
+				return `initial ${qLabel}`;
+			},
 			get: () => initialQuantity,
 			set: (value: string) => (initialQuantity = value)
 		},
 		{
-			label: 'final price',
+			get label() {
+				return `final ${xLabel}`;
+			},
 			get: () => finalPrice,
 			set: (value: string) => (finalPrice = value)
 		},
 		{
-			label: 'final quantity',
+			get label() {
+				return `final ${qLabel}`;
+			},
 			get: () => finalQuantity,
 			set: (value: string) => (finalQuantity = value)
 		}
@@ -91,7 +118,7 @@
 	<Separator />
 	{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
 		<div class="grid w-full grid-cols-2 gap-4">
-			{#each midpointFields as { label, get, set } (label)}
+			{#each midpointFields as { label, get, set }, index (index)}
 				<div class="flex flex-col gap-2">
 					<p class="ml-2">{label}</p>
 					<Input
