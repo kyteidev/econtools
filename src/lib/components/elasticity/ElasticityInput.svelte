@@ -3,8 +3,9 @@
 	import Dropdown from '../ui/Dropdown.svelte';
 	import Separator from '../ui/Separator.svelte';
 	import Switch from '../ui/Switch.svelte';
-	import { xSymbol } from '#lib/scripts/elasticity.svelte.ts';
+	import { xSymbol } from '#lib/scripts/elasticity.ts';
 	import ElasticityInputField from './ElasticityInputField.svelte';
+	import { difference, toInputString } from '#lib/scripts/format.ts';
 
 	type Props = {
 		currentType: string;
@@ -80,22 +81,13 @@
 	$effect(() => {
 		if (currentMethod !== 'point elasticity') return;
 
-		const format = (value: number) => {
-			if (!Number.isFinite(value)) {
-				return '';
-			} else {
-				const text = value.toFixed(6).replace(/\.?0+$/, '');
-				return text === '-0' ? '0' : text;
-			}
-		};
-
 		const x = Number(initialPrice);
 		const q = Number(initialQuantity);
 
 		if (inputSource === 'intercept') {
-			slope = format((q - Number(intercept)) / x);
+			slope = toInputString(difference(q, Number(intercept)) / x);
 		} else {
-			intercept = format(q - Number(slope) * x);
+			intercept = toInputString(difference(q, Number(slope)) * x);
 		}
 	});
 

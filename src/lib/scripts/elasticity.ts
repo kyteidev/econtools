@@ -1,3 +1,5 @@
+import { clean } from './format';
+
 type Result = { ok: true; value: number } | { ok: false; reason: string };
 
 export const midpointValueChange = (value1: number, value2: number) => {
@@ -70,7 +72,7 @@ export const elasticityPoint = (p1: number, q1: number, slope: string): Result =
 };
 
 export const classifyElasticity = (type: string, value: number) => {
-	const rounded = Number(value.toFixed(5));
+	const rounded = clean(value, 10);
 	switch (type) {
 		case 'demand':
 		case 'supply': {

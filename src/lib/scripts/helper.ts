@@ -4,14 +4,6 @@ export const clamp = (value: number, min: number, max: number) => {
 	return Math.min(max, Math.max(min, value));
 };
 
-export const toPercent = (value: number) => {
-	return `${(value * 100).toFixed(2)}%`;
-};
-
-export const toPercentTex = (value: number) => {
-	return toPercent(value).replace('%', '\\%');
-};
-
 export const renderTex = (text: string) => {
 	return (node: HTMLElement) => {
 		katex.render(text, node, { displayMode: true, throwOnError: false, trust: false });

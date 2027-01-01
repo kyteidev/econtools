@@ -7,11 +7,21 @@
 		elasticityPercent,
 		elasticityPoint,
 		xSymbol
-	} from '#lib/scripts/elasticity.svelte.ts';
-	import { renderTex, toPercent, toPercentTex } from '#lib/scripts/helper.svelte.ts';
+	} from '#lib/scripts/elasticity.ts';
+	import { renderTex } from '#lib/scripts/helper.ts';
 	import { slide } from 'svelte/transition';
 	import Separator from '../ui/Separator.svelte';
 	import 'katex/dist/katex.min.css';
+	import {
+		clean,
+		difference,
+		equalsTex,
+		formatNumber,
+		formatPercent,
+		formatPercentTex,
+		numberPattern,
+		texNumber
+	} from '#lib/scripts/format.ts';
 
 	type Props = {
 		currentMethod: string;
@@ -82,7 +92,8 @@
 			return { ok: false, reason: 'enter values to calculate' };
 		}
 
-		if (inputs.some((value: string) => !Number.isFinite(Number(value)))) {
+		const isDecimal = new RegExp(`^-?${numberPattern}$`);
+		if (inputs.some((value: string) => !isDecimal.test(value) || !Number.isFinite(Number(value)))) {
 			return { ok: false, reason: 'invalid number' };
 		}
 
@@ -130,14 +141,15 @@
 		return { ok: false, reason: 'unknown method' };
 	});
 
-	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
-	const finalRevenue = $derived((Number(finalPrice) * Number(finalQuantity)).toFixed(2));
+	const initialRevenue = $derived(formatNumber(p1 * q1));
+	const finalRevenue = $derived(formatNumber(p2 * q2));
 	const revenueChange = $derived(
-		p1 * q1 === 0 ? 'undefined' : toPercent((p2 * q2 - p1 * q1) / (p1 * q1))
+		p1 * q1 === 0 ? 'undefined' : formatPercent(difference(p2 * q2, p1 * q1) / (p1 * q1))
 	);
 
-	const priceChange = $derived(toPercent(dp));
-	const quantityChange = $derived(toPercent(dq));
+	const priceChange = $derived(formatPercent(dp));
+	const quantityChange = $derived(formatPercent(dq));
+	const shownValue = $derived(result.ok ? clean(result.value, 10) : 0);
 
 	let steps = $derived.by(() => {
 		if (!result.ok) {
@@ -146,33 +158,35 @@
 
 		const x = xSymbol(currentType, true);
 		const label = elasticityLabels[currentType];
-		const value = result.value === Infinity ? String.raw`\infty` : result.value.toFixed(2);
+
+		const value =
+			shownValue === Infinity ? String.raw`\infty` : texNumber(formatNumber(shownValue));
+		const absValue =
+			shownValue === Infinity ? String.raw`\infty` : texNumber(formatNumber(Math.abs(shownValue)));
 		const magnitude = useMagnitude
-			? String.raw`,\quad |\text{${label}}| = ${value.replace('-', '')}`
+			? String.raw`,\quad |\text{${label}}| ${equalsTex(Math.abs(shownValue))} ${absValue}`
 			: '';
 
-		const xBase =
-			currentMethod === 'midpoint' ? `(${initialPrice} + ${finalPrice}) / 2` : initialPrice;
-		const qBase =
-			currentMethod === 'midpoint'
-				? `(${initialQuantity} + ${finalQuantity}) / 2`
-				: initialQuantity;
+		const [p1, p2, q1, q2] = [initialPrice, finalPrice, initialQuantity, finalQuantity].map(
+			texNumber
+		);
+		const xBase = currentMethod === 'midpoint' ? `(${p1} + ${p2}) / 2` : p1;
+		const qBase = currentMethod === 'midpoint' ? `(${q1} + ${q2}) / 2` : q1;
 
+		const ratioStep = String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${formatPercentTex(dq)}}{${formatPercentTex(dp)}} ${equalsTex(shownValue)} ${value}${magnitude}`;
 		switch (currentMethod) {
 			case 'midpoint':
 			case 'simple percentage':
 				return [
-					String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentTex(dp)}`,
-					String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentTex(dq)}`,
-					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentTex(dq)}}{${toPercentTex(dp)}} = ${value}${magnitude}`
+					String.raw`\%\Delta ${x} = \frac{${p2} - ${p1}}{${xBase}} ${equalsTex(dp * 100)} ${formatPercentTex(dp)}`,
+					String.raw`\%\Delta Q = \frac{${p2} - ${p1}}{${qBase}} ${equalsTex(dq * 100)} ${formatPercentTex(dq)}`,
+					ratioStep
 				];
 			case 'from % change':
-				return [
-					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentTex(dq)}}{${toPercentTex(dp)}} = ${value}${magnitude}`
-				];
+				return [ratioStep];
 			case 'point elasticity':
 				return [
-					String.raw`\text{${label}} = \frac{dQ}{d${x}} \times \frac{${x}}{Q} = ${slope} \times \frac{${initialPrice}}{${initialQuantity}} = ${value}${magnitude}`
+					String.raw`\text{${label}} = \frac{dQ}{d${x}} \times \frac{${x}}{Q} = ${texNumber(slope)} \times \frac{${p1}}{${q1}} ${equalsTex(shownValue)} ${value}${magnitude}`
 				];
 		}
 
@@ -195,11 +209,9 @@
 				<div>
 					<h3>
 						{useMagnitude ? `|${elasticityLabels[currentType]}|` : elasticityLabels[currentType]}:
-						{result.value === Infinity
-							? '∞'
-							: (useMagnitude ? Math.abs(result.value) : result.value).toFixed(2)}
+						{formatNumber(useMagnitude ? Math.abs(shownValue) : shownValue)}
 					</h3>
-					<p class="text-base opacity-50">{classifyElasticity(currentType, result.value)}</p>
+					<p class="text-base opacity-50">{classifyElasticity(currentType, shownValue)}</p>
 				</div>
 				{#if showRevenue && currentType === 'demand' && (currentMethod === 'midpoint' || currentMethod === 'simple percentage')}
 					<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
