@@ -23,7 +23,7 @@
 	// options
 	let showSteps = $state(true);
 	let showRevenue = $state(true);
-	let showMagnitude = $state(true);
+	let showMagnitude = $state(false);
 </script>
 
 <div
