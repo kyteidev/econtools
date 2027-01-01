@@ -48,6 +48,12 @@
 		if (inputs.some((value: string) => value === '')) {
 			return { ok: false, reason: 'enter values to calculate' };
 		}
+		if (currentType === 'demand' && ((p1 > p2 && q1 > q2) || (p1 < p2 && q1 < q2))) {
+			return { ok: false, reason: "inputs don't follow law of demand" };
+		}
+		if (currentType === 'supply' && ((p1 > p2 && q1 < q2) || (p1 < p2 && q1 > q2))) {
+			return { ok: false, reason: "inputs don't follow law of supply" };
+		}
 		return elasticity(p1, p2, q1, q2, currentType, currentMethod);
 	});
 
