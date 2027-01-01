@@ -80,7 +80,7 @@
 			options={elasticityTypes}
 		/>
 		<Dropdown
-			size="w-36"
+			size="w-48"
 			color="base-100"
 			placeholder="method"
 			bind:value={currentMethod}
@@ -89,7 +89,7 @@
 	</div>
 
 	<Separator />
-	{#if currentMethod}
+	{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
 		<div class="grid w-full grid-cols-2 gap-4">
 			{#each midpointFields as { label, get, set } (label)}
 				<div class="flex flex-col gap-2">

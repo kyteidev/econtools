@@ -1,24 +1,39 @@
 type Result = { ok: true; value: number } | { ok: false; reason: string };
 
-export const valueChange = (value1: number, value2: number) => {
+export const midpointValueChange = (value1: number, value2: number) => {
 	return (value2 - value1) / ((value1 + value2) / 2);
 };
 
-export const midpointElasticity = (
+export const percentageValueChange = (value1: number, value2: number) => {
+	return (value2 - value1) / value1;
+};
+
+export const elasticity = (
 	p1: number,
 	p2: number,
 	q1: number,
 	q2: number,
-	type: string
+	type: string,
+	method: string
 ): Result => {
 	// check if values are valid first
 	// input handles number format
-	if (q1 === 0 && q2 === 0) {
-		return { ok: false, reason: 'both quantities are zero' };
+	if (method === 'midpoint') {
+		if (q1 === 0 && q2 === 0) {
+			return { ok: false, reason: 'both quantities are zero' };
+		}
+		if (p1 === 0 && p2 === 0) {
+			return { ok: false, reason: 'both prices are zero' };
+		}
+	} else {
+		if (q1 === 0) {
+			return { ok: false, reason: 'initial quantity is zero' };
+		}
+		if (p1 === 0) {
+			return { ok: false, reason: 'initial price is zero' };
+		}
 	}
-	if (p1 === 0 && p2 === 0) {
-		return { ok: false, reason: 'both prices are zero' };
-	}
+
 	if (p1 === p2) {
 		if ((type === 'demand' || type === 'supply') && q1 !== q2) {
 			return { ok: true, value: Infinity };
@@ -27,6 +42,7 @@ export const midpointElasticity = (
 		}
 	}
 
+	const valueChange = method === 'midpoint' ? midpointValueChange : percentageValueChange;
 	const dq = valueChange(q1, q2);
 	const dp = valueChange(p1, p2);
 	return { ok: true, value: dq / dp || 0 };

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import {
 		classifyElasticity,
-		valueChange,
-		midpointElasticity
+		midpointValueChange,
+		percentageValueChange,
+		elasticity
 	} from '#lib/scripts/elasticity.svelte.ts';
 	import { isNull, renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
 	import { slide } from 'svelte/transition';
@@ -43,11 +44,11 @@
 
 	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
 	const [p1, p2, q1, q2] = $derived(inputs.map(Number));
-	const elasticity: ElasticityResult = $derived.by(() => {
+	const result: ElasticityResult = $derived.by(() => {
 		if (inputs.some((value: string) => value === '')) {
 			return { ok: false, reason: 'enter values to calculate' };
 		}
-		return midpointElasticity(p1, p2, q1, q2, currentType);
+		return elasticity(p1, p2, q1, q2, currentType, currentMethod);
 	});
 
 	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
@@ -56,6 +57,9 @@
 		p1 * q1 === 0 ? 'undefined' : toPercent((p2 * q2 - p1 * q1) / (p1 * q1))
 	);
 
+	const valueChange = $derived(
+		currentMethod === 'midpoint' ? midpointValueChange : percentageValueChange
+	);
 	const dp = $derived(valueChange(p1, p2));
 	const dq = $derived(valueChange(q1, q2));
 
@@ -63,20 +67,27 @@
 	const quantityChange = $derived(toPercent(dq));
 
 	let steps = $derived.by(() => {
-		if (!elasticity.ok) {
+		if (!result.ok) {
 			return [];
 		}
 
 		const x = currentType === 'income' ? 'Y' : currentType === 'cross-price' ? 'P_B' : 'P';
 		const label = elasticityLabels[currentType];
-		const value = elasticity.value === Infinity ? String.raw`\infty` : elasticity.value.toFixed(2);
+		const value = result.value === Infinity ? String.raw`\infty` : result.value.toFixed(2);
 		const magnitude = useMagnitude
 			? String.raw`,\quad |\text{${label}}| = ${value.replace('-', '')}`
 			: '';
 
+		const xBase =
+			currentMethod === 'midpoint' ? `(${initialPrice} + ${finalPrice}) / 2` : initialPrice;
+		const qBase =
+			currentMethod === 'midpoint'
+				? `(${initialQuantity} + ${finalQuantity}) / 2`
+				: initialQuantity;
+
 		return [
-			String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{(${initialPrice} + ${finalPrice}) / 2} = ${toPercentLatex(dp)}`,
-			String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{(${initialQuantity} + ${finalQuantity}) / 2} = ${toPercentLatex(dq)}`,
+			String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentLatex(dp)}`,
+			String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentLatex(dq)}`,
 			String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
 		];
 	});
@@ -100,15 +111,15 @@
 			<p class="text-2xl text-error">error: one or more fields are empty</p>
 		</div>
 	{:else}
-		{#if currentMethod === 'midpoint'}
-			{#if elasticity.ok}
+		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
+			{#if result.ok}
 				<div class="flex w-full min-w-0 flex-col text-2xl">
 					<div>
 						<h3>
 							{useMagnitude ? `|${elasticityLabels[currentType]}|` : elasticityLabels[currentType]}:
-							{(useMagnitude ? Math.abs(elasticity.value) : elasticity.value).toFixed(2)}
+							{(useMagnitude ? Math.abs(result.value) : result.value).toFixed(2)}
 						</h3>
-						<p class="text-base opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
+						<p class="text-base opacity-50">{classifyElasticity(currentType, result.value)}</p>
 					</div>
 					{#if showRevenue && currentType === 'demand'}
 						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
@@ -141,7 +152,7 @@
 				</div>
 			{:else}
 				<div class="flex w-full items-center justify-center">
-					<p class="text-2xl text-error">error: {elasticity.reason}</p>
+					<p class="text-2xl text-error">error: {result.reason}</p>
 				</div>
 			{/if}
 		{/if}

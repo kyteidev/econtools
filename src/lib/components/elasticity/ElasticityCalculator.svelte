@@ -11,7 +11,7 @@
 	};
 	let currentType = $state('');
 
-	const methods = ['midpoint']; // TODO: add more methods
+	const methods = ['midpoint', 'simple percentage']; // TODO: add more methods
 	let currentMethod = $state('');
 
 	// values
