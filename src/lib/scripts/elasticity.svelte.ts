@@ -80,11 +80,11 @@ export const classifyElasticity = (type: string, value: number) => {
 
 		case 'cross-price':
 			if (rounded < 0) {
-				return 'goods more likely substitutes';
+				return 'goods are more likely substitutes';
 			} else if (rounded > 0) {
-				return 'goods more likely complements';
+				return 'goods are more likely complements';
 			} else {
-				return 'goods unrelated';
+				return 'goods are unrelated';
 			}
 	}
 };
