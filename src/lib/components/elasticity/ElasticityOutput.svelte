@@ -7,7 +7,7 @@
 		elasticityPercent,
 		elasticityPoint
 	} from '#lib/scripts/elasticity.svelte.ts';
-	import { renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
+	import { renderTex, toPercent, toPercentTex } from '#lib/scripts/helper.svelte.ts';
 	import { slide } from 'svelte/transition';
 	import Separator from '../ui/Separator.svelte';
 	import 'katex/dist/katex.min.css';
@@ -158,13 +158,13 @@
 			case 'midpoint':
 			case 'simple percentage':
 				return [
-					String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentLatex(dp)}`,
-					String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentLatex(dq)}`,
-					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
+					String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentTex(dp)}`,
+					String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentTex(dq)}`,
+					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentTex(dq)}}{${toPercentTex(dp)}} = ${value}${magnitude}`
 				];
 			case 'from % change':
 				return [
-					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
+					String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentTex(dq)}}{${toPercentTex(dp)}} = ${value}${magnitude}`
 				];
 			case 'point elasticity':
 				return [
@@ -222,7 +222,7 @@
 						{#each steps as step, i (i)}
 							<div
 								class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
-								{@attach renderLatex(step)}
+								{@attach renderTex(step)}
 							></div>
 						{/each}
 					</div>

@@ -8,11 +8,11 @@ export const toPercent = (value: number) => {
 	return `${(value * 100).toFixed(2)}%`;
 };
 
-export const toPercentLatex = (value: number) => {
+export const toPercentTex = (value: number) => {
 	return toPercent(value).replace('%', '\\%');
 };
 
-export const renderLatex = (text: string) => {
+export const renderTex = (text: string) => {
 	return (node: HTMLElement) => {
 		katex.render(text, node, { displayMode: true, throwOnError: false, trust: false });
 	};
