@@ -5,6 +5,7 @@
 		midpointElasticity
 	} from '#lib/scripts/elasticity.svelte.ts';
 	import { isNull, renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
+	import { slide } from 'svelte/transition';
 	import Separator from '../ui/Separator.svelte';
 	import 'katex/dist/katex.min.css';
 
@@ -107,13 +108,15 @@
 						<h3>%∆Q: {quantityChange}</h3>
 					</div>
 					{#if showSteps}
-						<Separator label="steps" />
-						{#each steps as step (step)}
-							<div
-								class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
-								{@attach renderLatex(step)}
-							></div>
-						{/each}
+						<div class="flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
+							<Separator label="steps" />
+							{#each steps as step (step)}
+								<div
+									class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
+									{@attach renderLatex(step)}
+								></div>
+							{/each}
+						</div>
 					{/if}
 				</div>
 			{:else}
