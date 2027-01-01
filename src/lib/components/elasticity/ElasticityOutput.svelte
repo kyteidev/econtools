@@ -67,6 +67,10 @@
 			return { ok: false, reason: 'enter values to calculate' };
 		}
 
+		if (inputs.some((value: string) => !Number.isFinite(Number(value)))) {
+			return { ok: false, reason: 'invalid number' };
+		}
+
 		const changeDirection = isPercentMethod ? dp * dq : (p2 - p1) * (q2 - q1);
 		if (currentType === 'demand' && changeDirection > 0) {
 			return { ok: false, reason: "inputs don't follow law of demand" };
@@ -142,10 +146,6 @@
 	{:else if !currentMethod}
 		<div class="flex w-full items-center justify-center">
 			<p class="text-2xl">select a method to continue</p>
-		</div>
-	{:else if [p1, p2, q1, q2].some(Number.isNaN)}
-		<div class="flex w-full items-center justify-center">
-			<p class="text-2xl text-error">error: invalid number</p>
 		</div>
 	{:else}
 		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage' || isPercentMethod}
