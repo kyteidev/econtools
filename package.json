@@ -46,6 +46,8 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
-		"@tabler/icons-svelte": "^3.62.0"
+		"@tabler/icons-svelte": "^3.62.0",
+		"@types/katex": "^0.16.8",
+		"katex": "^0.19.8"
 	}
 }

@@ -8,7 +8,7 @@
 </svelte:head>
 <div class="flex h-full w-full flex-col items-center space-y-2 bg-base-300 align-middle">
 	<Header />
-	<div class="flex-1">
+	<div class="flex w-full flex-1 justify-center">
 		<ElasticityCalculator />
 	</div>
 </div>

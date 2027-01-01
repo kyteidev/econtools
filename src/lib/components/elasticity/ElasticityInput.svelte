@@ -62,7 +62,9 @@
 	];
 </script>
 
-<div class="flex h-full w-lg flex-col gap-4 overflow-auto rounded-xl bg-base-200 p-4">
+<div
+	class="flex min-h-96 w-full max-w-lg min-w-0 flex-col gap-4 rounded-xl bg-base-200 p-4 lg:sticky lg:top-6 lg:flex-1"
+>
 	<h3 class="text-3xl">elasticity calculator</h3>
 	<div class="flex w-full gap-2">
 		<Dropdown

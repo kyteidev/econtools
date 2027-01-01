@@ -24,7 +24,9 @@
 	let showSteps = $state(true);
 </script>
 
-<div class="my-24 flex gap-32 bg-base-300" style="height: calc(100% - var(--spacing) * 48);">
+<div
+	class="flex w-full max-w-7xl flex-col items-center gap-6 px-4 py-24 lg:flex-row lg:items-start lg:justify-center lg:gap-8 xl:gap-32"
+>
 	<ElasticityInput
 		{elasticityTypes}
 		bind:currentType
@@ -44,5 +46,6 @@
 		{initialQuantity}
 		{finalPrice}
 		{finalQuantity}
+		{showSteps}
 	/>
 </div>

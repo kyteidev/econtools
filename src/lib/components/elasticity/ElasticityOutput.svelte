@@ -4,7 +4,9 @@
 		valueChange,
 		midpointElasticity
 	} from '#lib/scripts/elasticity.svelte.ts';
+	import { isNull, renderLatex, toPercent, toPercentLatex } from '#lib/scripts/helper.svelte.ts';
 	import Separator from '../ui/Separator.svelte';
+	import 'katex/dist/katex.min.css';
 
 	type Props = {
 		currentMethod: string;
@@ -14,7 +16,10 @@
 		initialQuantity: string;
 		finalPrice: string;
 		finalQuantity: string;
+		showSteps: boolean;
 	};
+
+	type ElasticityResult = { ok: true; value: number } | { ok: false; reason: string };
 
 	let {
 		currentMethod,
@@ -23,16 +28,18 @@
 		initialPrice,
 		initialQuantity,
 		finalPrice,
-		finalQuantity
+		finalQuantity,
+		showSteps
 	}: Props = $props();
-
-	const toPercent = (value: number) => {
-		return `${(value * 100).toFixed(2)}%`;
-	};
 
 	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
 	const [p1, p2, q1, q2] = $derived(inputs.map(Number));
-	const elasticity = $derived(midpointElasticity(p1, p2, q1, q2, currentType));
+	const elasticity: ElasticityResult = $derived.by(() => {
+		if (inputs.some((value: string) => value === '')) {
+			return { ok: false, reason: 'enter values to calculate' };
+		}
+		return midpointElasticity(p1, p2, q1, q2, currentType);
+	});
 
 	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
 	const finalRevenue = $derived((Number(finalPrice) * Number(finalQuantity)).toFixed(2));
@@ -40,21 +47,50 @@
 		toPercent((Number(finalRevenue) - Number(initialRevenue)) / Number(initialRevenue))
 	);
 
-	const priceChange = $derived(toPercent(valueChange(p1, p2)));
-	const quantityChange = $derived(toPercent(valueChange(q1, q2)));
+	const dp = $derived(valueChange(p1, p2));
+	const dq = $derived(valueChange(q1, q2));
+
+	const priceChange = $derived(toPercent(dp));
+	const quantityChange = $derived(toPercent(dq));
+
+	let steps = $derived.by(() => {
+		if (!elasticity.ok) {
+			return [];
+		}
+
+		const x = currentType === 'income' ? 'Y' : currentType === 'cross-price' ? 'P_B' : 'P';
+		const label = elasticityLabels[currentType];
+		const value = elasticity.value === Infinity ? String.raw`\infty` : elasticity.value.toFixed(2);
+
+		return [
+			String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{(${initialPrice} + ${finalPrice}) / 2} = ${toPercentLatex(dp)}`,
+			String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{(${initialQuantity} + ${finalQuantity}) / 2} = ${toPercentLatex(dq)}`,
+			String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}`
+		];
+	});
 </script>
 
-<div class="flex h-full w-lg items-center justify-center overflow-auto rounded-xl bg-base-200 p-4">
+<div class="flex min-h-96 w-full max-w-lg min-w-0 rounded-xl bg-base-200 p-4 lg:flex-1">
 	{#if !currentMethod}
-		<p class="text-2xl">select a method to continue</p>
+		<div class="flex w-full items-center justify-center">
+			<p class="text-2xl">select a method to continue</p>
+		</div>
 	{:else if !currentType}
-		<p class="text-2xl">select elasticity type to continue</p>
+		<div class="flex w-full items-center justify-center">
+			<p class="text-2xl">select elasticity type to continue</p>
+		</div>
 	{:else if [p1, p2, q1, q2].some(Number.isNaN)}
-		<p class="text-2xl text-error">error: invalid number</p>
+		<div class="flex w-full items-center justify-center">
+			<p class="text-2xl text-error">error: invalid number</p>
+		</div>
+	{:else if [initialPrice, finalPrice, q1, q2].some(isNull)}
+		<div class="flex w-full items-center justify-center">
+			<p class="text-2xl text-error">error: one or more fields are empty</p>
+		</div>
 	{:else}
 		{#if currentMethod === 'midpoint'}
 			{#if elasticity.ok}
-				<div class="flex h-full w-full flex-col gap-4 text-2xl">
+				<div class="flex w-full min-w-0 flex-col gap-4 text-2xl">
 					<div>
 						<h3>{elasticityLabels[currentType]}: {elasticity.value.toFixed(2)}</h3>
 						<p class="text-base opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
@@ -70,9 +106,18 @@
 						<h3>%∆P: {priceChange}</h3>
 						<h3>%∆Q: {quantityChange}</h3>
 					</div>
+					{#if showSteps}
+						<Separator label="steps" />
+						{#each steps as step (step)}
+							<div
+								class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
+								{@attach renderLatex(step)}
+							></div>
+						{/each}
+					{/if}
 				</div>
 			{:else}
-				<div class="flex h-full w-full items-center justify-center">
+				<div class="flex w-full items-center justify-center">
 					<p class="text-2xl text-error">error: {elasticity.reason}</p>
 				</div>
 			{/if}
