@@ -105,6 +105,10 @@
 			if (Number(initialPrice) < 0 || Number(initialQuantity) < 0) {
 				return { ok: false, reason: 'price and quantity must be positive' };
 			}
+		} else if (currentMethod === 'from % change') {
+			if (Number(initialChangeX) < -100 || Number(initialChangeQ) < -100) {
+				return { ok: false, reason: '% change cannot be bellow -100%' };
+			}
 		}
 
 		let changeDirection = 0;
