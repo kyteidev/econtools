@@ -21,6 +21,8 @@
 		initialChangeX: string;
 		initialChangeQ: string;
 
+		slope: string;
+
 		// options
 		showSteps: boolean;
 		showRevenue: boolean;
@@ -42,6 +44,8 @@
 
 		initialChangeX = $bindable(),
 		initialChangeQ = $bindable(),
+
+		slope = $bindable(),
 
 		// options
 		showSteps = $bindable(),
@@ -167,6 +171,45 @@
 					/>
 				</div>
 			</div>
+		{:else if currentMethod === 'point elasticity'}
+			<div class="grid w-full grid-cols-2 gap-4">
+				<div class="flex flex-col gap-2">
+					<p class="ml-2">{xLabel}</p>
+					<Input
+						name={`${xLabel}`}
+						placeholder="0"
+						size="w-full h-8"
+						color="base-100"
+						pattern="(\d+(\.\d*)?|\.\d+)"
+						errorMessage="please enter a valid number"
+						bind:value={initialPrice}
+					/>
+				</div>
+				<div class="flex flex-col gap-2">
+					<p class="ml-2">{qLabel}</p>
+					<Input
+						name={`${qLabel}`}
+						placeholder="0"
+						size="w-full h-8"
+						color="base-100"
+						pattern="(\d+(\.\d*)?|\.\d+)"
+						errorMessage="please enter a valid number"
+						bind:value={initialQuantity}
+					/>
+				</div>
+				<div class="flex flex-col gap-2">
+					<p class="ml-2">slope</p>
+					<Input
+						name="slope"
+						placeholder="0"
+						size="w-full h-8"
+						color="base-100"
+						pattern="-?(\d+(\.\d*)?|\.\d+)"
+						errorMessage="please enter a valid number"
+						bind:value={slope}
+					/>
+				</div>
+			</div>
 		{/if}
 		<Separator label="options" />
 		<div class="grid w-full grid-cols-2 gap-4">
@@ -176,7 +219,7 @@
 				color="bg-base-100 hover:bg-base-50"
 				bind:checked={showSteps}
 			/>
-			{#if currentType === 'demand' && currentMethod !== 'from % change'}
+			{#if currentType === 'demand' && (currentMethod === 'midpoint' || currentMethod === 'simple percentage')}
 				<div class="flex" transition:fade={{ duration: 200 }}>
 					<Switch
 						title="Toggle revenue"

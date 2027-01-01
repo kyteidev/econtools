@@ -20,6 +20,7 @@
 		finalQuantity: string;
 		initialChangeX: string;
 		initialChangeQ: string;
+		slope: string;
 		showSteps: boolean;
 		showRevenue: boolean;
 		showMagnitude: boolean;
@@ -37,6 +38,7 @@
 		finalQuantity,
 		initialChangeX,
 		initialChangeQ,
+		slope,
 		showSteps,
 		showRevenue,
 		showMagnitude
@@ -47,10 +49,13 @@
 	);
 
 	const isPercentMethod = $derived(currentMethod === 'from % change');
+	const isPointMethod = $derived(currentMethod === 'point elasticity');
 	const inputs = $derived(
-		isPercentMethod
-			? [initialChangeX, initialChangeQ]
-			: [initialPrice, finalPrice, initialQuantity, finalQuantity]
+		isPointMethod
+			? [initialPrice, initialQuantity, slope]
+			: isPercentMethod
+				? [initialChangeX, initialChangeQ]
+				: [initialPrice, finalPrice, initialQuantity, finalQuantity]
 	);
 	const [p1, p2, q1, q2] = $derived(
 		[initialPrice, finalPrice, initialQuantity, finalQuantity].map(Number)
@@ -71,12 +76,21 @@
 			return { ok: false, reason: 'invalid number' };
 		}
 
-		const changeDirection = isPercentMethod ? dp * dq : (p2 - p1) * (q2 - q1);
+		const changeDirection = isPointMethod
+			? Number(slope)
+			: isPercentMethod
+				? dp * dq
+				: (p2 - p1) * (q2 - q1);
 		if (currentType === 'demand' && changeDirection > 0) {
 			return { ok: false, reason: "inputs don't follow law of demand" };
 		}
 		if (currentType === 'supply' && changeDirection < 0) {
 			return { ok: false, reason: "inputs don't follow law of supply" };
+		}
+
+		if (isPointMethod) {
+			if (q1 === 0) return { ok: false, reason: 'quantity is zero' };
+			return { ok: true, value: (Number(slope) * p1) / q1 || 0 };
 		}
 
 		if (!isPercentMethod) {
@@ -124,6 +138,12 @@
 				? `(${initialQuantity} + ${finalQuantity}) / 2`
 				: initialQuantity;
 
+		if (isPointMethod) {
+			return [
+				String.raw`\text{${label}} = \frac{dQ}{d${x}} \times \frac{${x}}{Q} = ${slope} \times \frac{${initialPrice}}{${initialQuantity}} = ${value}${magnitude}`
+			];
+		}
+
 		if (isPercentMethod) {
 			return [
 				String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
@@ -148,54 +168,52 @@
 			<p class="text-2xl">select a method to continue</p>
 		</div>
 	{:else}
-		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage' || isPercentMethod}
-			{#if result.ok}
-				<div class="flex w-full min-w-0 flex-col text-2xl">
-					<div>
-						<h3>
-							{useMagnitude ? `|${elasticityLabels[currentType]}|` : elasticityLabels[currentType]}:
-							{result.value === Infinity
-								? '∞'
-								: (useMagnitude ? Math.abs(result.value) : result.value).toFixed(2)}
-						</h3>
-						<p class="text-base opacity-50">{classifyElasticity(currentType, result.value)}</p>
+		{#if result.ok}
+			<div class="flex w-full min-w-0 flex-col text-2xl">
+				<div>
+					<h3>
+						{useMagnitude ? `|${elasticityLabels[currentType]}|` : elasticityLabels[currentType]}:
+						{result.value === Infinity
+							? '∞'
+							: (useMagnitude ? Math.abs(result.value) : result.value).toFixed(2)}
+					</h3>
+					<p class="text-base opacity-50">{classifyElasticity(currentType, result.value)}</p>
+				</div>
+				{#if showRevenue && currentType === 'demand' && (currentMethod === 'midpoint' || currentMethod === 'simple percentage')}
+					<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
+						<Separator label="revenue" />
+						<div class="mt-4">
+							<h3>initial revenue: {initialRevenue}</h3>
+							<h3>final revenue: {finalRevenue}</h3>
+							<h3>%∆R: {revenueChange}</h3>
+						</div>
 					</div>
-					{#if showRevenue && currentType === 'demand' && !isPercentMethod}
-						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
-							<Separator label="revenue" />
-							<div class="mt-4">
-								<h3>initial revenue: {initialRevenue}</h3>
-								<h3>final revenue: {finalRevenue}</h3>
-								<h3>%∆R: {revenueChange}</h3>
-							</div>
-						</div>
-					{/if}
-					{#if !isPercentMethod}
-						<div class="mt-4">
-							<Separator label="% change" />
-						</div>
-						<div class="mt-4">
-							<h3>%∆{xSymbol.replace('_', '')}: {priceChange}</h3>
-							<h3>%∆Q: {quantityChange}</h3>
-						</div>
-					{/if}
-					{#if showSteps}
-						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
-							<Separator label="steps" />
-							{#each steps as step, i (i)}
-								<div
-									class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
-									{@attach renderLatex(step)}
-								></div>
-							{/each}
-						</div>
-					{/if}
-				</div>
-			{:else}
-				<div class="flex w-full items-center justify-center">
-					<p class="text-2xl text-error">error: {result.reason}</p>
-				</div>
-			{/if}
+				{/if}
+				{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
+					<div class="mt-4">
+						<Separator label="% change" />
+					</div>
+					<div class="mt-4">
+						<h3>%∆{xSymbol.replace('_', '')}: {priceChange}</h3>
+						<h3>%∆Q: {quantityChange}</h3>
+					</div>
+				{/if}
+				{#if showSteps}
+					<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
+						<Separator label="steps" />
+						{#each steps as step, i (i)}
+							<div
+								class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
+								{@attach renderLatex(step)}
+							></div>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{:else}
+			<div class="flex w-full items-center justify-center">
+				<p class="text-2xl text-error">error: {result.reason}</p>
+			</div>
 		{/if}
 	{/if}
 </div>
