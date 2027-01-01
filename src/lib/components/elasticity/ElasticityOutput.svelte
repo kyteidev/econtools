@@ -85,6 +85,16 @@
 			return { ok: false, reason: 'invalid number' };
 		}
 
+		if (currentMethod === 'midpoint' || currentMethod === 'simple percentage') {
+			if (inputs.some((value: string) => Number(value) < 0)) {
+				return { ok: false, reason: 'inputs must be positive' };
+			}
+		} else if (currentMethod === 'point elasticity') {
+			if (Number(initialPrice) < 0 || Number(initialQuantity) < 0) {
+				return { ok: false, reason: 'price and quantity must be positive' };
+			}
+		}
+
 		let changeDirection = 0;
 		switch (currentMethod) {
 			case 'midpoint':
