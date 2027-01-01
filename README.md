@@ -13,11 +13,13 @@ a collection of tools that could be useful for students studying economics.
 <img alt="GitHub License" src="https://img.shields.io/github/license/kyteidev/econtools?style=for-the-badge">
 </div>
 
-### Made with
+<h3 align=center>Made with</h3>
 
-![Svelte](https://img.shields.io/badge/Svelte-FF3E00?style=for-the-badge&logo=svelte&logoColor=white)
-
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwind-css&logoColor=white)
+<div align=center>
+<img alt="Svelte" src="https://img.shields.io/badge/Svelte-FF3E00?style=for-the-badge&logo=svelte&logoColor=white">
+<img alt="SvelteKit" src="https://img.shields.io/badge/SvelteKit-FF3E00?style=for-the-badge&logo=svelte&logoColor=white">
+<img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwind-css&logoColor=white">
+</div>
 
 ## Why did I make this?
 
