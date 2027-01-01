@@ -20,19 +20,32 @@ export const elasticity = (
 ): Result => {
 	// check if values are valid first
 	// input handles number format
+
+	let xLabel = '';
+	switch (type) {
+		case 'demand':
+		case 'supply':
+		case 'cross-price':
+			xLabel = 'price';
+			break;
+		case 'income':
+			xLabel = 'income';
+			break;
+	}
+
 	if (method === 'midpoint') {
 		if (q1 === 0 && q2 === 0) {
-			return { ok: false, reason: 'both quantities are zero' };
+			return { ok: false, reason: 'initial and final quantities are zero' };
 		}
 		if (p1 === 0 && p2 === 0) {
-			return { ok: false, reason: 'both prices are zero' };
+			return { ok: false, reason: `initial and final ${xLabel}s are zero` };
 		}
 	} else {
 		if (q1 === 0) {
 			return { ok: false, reason: 'initial quantity is zero' };
 		}
 		if (p1 === 0) {
-			return { ok: false, reason: 'initial price is zero' };
+			return { ok: false, reason: `initial ${xLabel} is zero` };
 		}
 	}
 
@@ -40,7 +53,7 @@ export const elasticity = (
 		if ((type === 'demand' || type === 'supply') && q1 !== q2) {
 			return { ok: true, value: Infinity };
 		} else {
-			return { ok: false, reason: 'price did not change' };
+			return { ok: false, reason: `${xLabel} did not change` };
 		}
 	}
 
