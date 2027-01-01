@@ -144,7 +144,7 @@
 			return [];
 		}
 
-		const x = xSymbol(currentType);
+		const x = xSymbol(currentType, true);
 		const label = elasticityLabels[currentType];
 		const value = result.value === Infinity ? String.raw`\infty` : result.value.toFixed(2);
 		const magnitude = useMagnitude
@@ -216,7 +216,7 @@
 						<Separator label="% change" />
 					</div>
 					<div class="mt-4">
-						<h3>%∆{xSymbol(currentType, true)}: {priceChange}</h3>
+						<h3>%∆{xSymbol(currentType)}: {priceChange}</h3>
 						<h3>%∆Q: {quantityChange}</h3>
 					</div>
 				{/if}
