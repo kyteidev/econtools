@@ -66,12 +66,16 @@
 	const priceChange = $derived(toPercent(dp));
 	const quantityChange = $derived(toPercent(dq));
 
+	const xSymbol = $derived(
+		currentType === 'income' ? 'Y' : currentType === 'cross-price' ? 'P_B' : 'P'
+	);
+
 	let steps = $derived.by(() => {
 		if (!result.ok) {
 			return [];
 		}
 
-		const x = currentType === 'income' ? 'Y' : currentType === 'cross-price' ? 'P_B' : 'P';
+		const x = xSymbol;
 		const label = elasticityLabels[currentType];
 		const value = result.value === Infinity ? String.raw`\infty` : result.value.toFixed(2);
 		const magnitude = useMagnitude
@@ -135,7 +139,7 @@
 						<Separator label="% change" />
 					</div>
 					<div class="mt-4">
-						<h3>%∆P: {priceChange}</h3>
+						<h3>%∆{xSymbol.replace('_', '')}: {priceChange}</h3>
 						<h3>%∆Q: {quantityChange}</h3>
 					</div>
 					{#if showSteps}
