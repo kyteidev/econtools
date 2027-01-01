@@ -21,6 +21,7 @@
 		// options
 		showSteps: boolean;
 		showRevenue: boolean;
+		showMagnitude: boolean;
 	};
 
 	let {
@@ -38,7 +39,8 @@
 
 		// options
 		showSteps = $bindable(),
-		showRevenue = $bindable()
+		showRevenue = $bindable(),
+		showMagnitude = $bindable()
 	}: Props = $props();
 
 	const midpointFields = [
@@ -119,6 +121,16 @@
 						label="show revenue"
 						color="bg-base-100 hover:bg-base-50"
 						bind:checked={showRevenue}
+					/>
+				</div>
+			{/if}
+			{#if currentType === 'demand' || currentType === 'supply'}
+				<div class="flex" transition:fade={{ duration: 200 }}>
+					<Switch
+						title="Toggle absolute value"
+						label="absolute value"
+						color="bg-base-100 hover:bg-base-50"
+						bind:checked={showMagnitude}
 					/>
 				</div>
 			{/if}

@@ -19,6 +19,7 @@
 		finalQuantity: string;
 		showSteps: boolean;
 		showRevenue: boolean;
+		showMagnitude: boolean;
 	};
 
 	type ElasticityResult = { ok: true; value: number } | { ok: false; reason: string };
@@ -32,8 +33,13 @@
 		finalPrice,
 		finalQuantity,
 		showSteps,
-		showRevenue
+		showRevenue,
+		showMagnitude
 	}: Props = $props();
+
+	const useMagnitude = $derived(
+		showMagnitude && (currentType === 'demand' || currentType === 'supply')
+	);
 
 	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
 	const [p1, p2, q1, q2] = $derived(inputs.map(Number));
@@ -64,11 +70,14 @@
 		const x = currentType === 'income' ? 'Y' : currentType === 'cross-price' ? 'P_B' : 'P';
 		const label = elasticityLabels[currentType];
 		const value = elasticity.value === Infinity ? String.raw`\infty` : elasticity.value.toFixed(2);
+		const magnitude = useMagnitude
+			? String.raw`,\quad |\text{${label}}| = ${value.replace('-', '')}`
+			: '';
 
 		return [
 			String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{(${initialPrice} + ${finalPrice}) / 2} = ${toPercentLatex(dp)}`,
 			String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{(${initialQuantity} + ${finalQuantity}) / 2} = ${toPercentLatex(dq)}`,
-			String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}`
+			String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
 		];
 	});
 </script>
@@ -95,7 +104,10 @@
 			{#if elasticity.ok}
 				<div class="flex w-full min-w-0 flex-col text-2xl">
 					<div>
-						<h3>{elasticityLabels[currentType]}: {elasticity.value.toFixed(2)}</h3>
+						<h3>
+							{useMagnitude ? `|${elasticityLabels[currentType]}|` : elasticityLabels[currentType]}:
+							{(useMagnitude ? Math.abs(elasticity.value) : elasticity.value).toFixed(2)}
+						</h3>
 						<p class="text-base opacity-50">{classifyElasticity(currentType, elasticity.value)}</p>
 					</div>
 					{#if showRevenue && currentType === 'demand'}
