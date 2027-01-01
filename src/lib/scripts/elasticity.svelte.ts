@@ -1,5 +1,9 @@
 type Result = { ok: true; value: number } | { ok: false; reason: string };
 
+export const valueChange = (value1: number, value2: number) => {
+	return (value2 - value1) / ((value1 + value2) / 2);
+};
+
 export const midpointElasticity = (
 	p1: number,
 	p2: number,
@@ -23,8 +27,8 @@ export const midpointElasticity = (
 		}
 	}
 
-	const dq = (q2 - q1) / ((q1 + q2) / 2);
-	const dp = (p2 - p1) / ((p1 + p2) / 2);
+	const dq = valueChange(q1, q2);
+	const dp = valueChange(p1, p2);
 	return { ok: true, value: dq / dp || 0 };
 };
 

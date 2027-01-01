@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { classifyElasticity, midpointElasticity } from '#lib/scripts/elasticity.svelte.ts';
+	import {
+		classifyElasticity,
+		valueChange,
+		midpointElasticity
+	} from '#lib/scripts/elasticity.svelte.ts';
 	import Separator from '../ui/Separator.svelte';
 
 	type Props = {
@@ -22,6 +26,10 @@
 		finalQuantity
 	}: Props = $props();
 
+	const toPercent = (value: number) => {
+		return `${(value * 100).toFixed(2)}%`;
+	};
+
 	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
 	const [p1, p2, q1, q2] = $derived(inputs.map(Number));
 	const elasticity = $derived(midpointElasticity(p1, p2, q1, q2, currentType));
@@ -29,8 +37,11 @@
 	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
 	const finalRevenue = $derived((Number(finalPrice) * Number(finalQuantity)).toFixed(2));
 	const revenueChange = $derived(
-		(((Number(finalRevenue) - Number(initialRevenue)) / Number(initialRevenue)) * 100).toFixed(2)
+		toPercent((Number(finalRevenue) - Number(initialRevenue)) / Number(initialRevenue))
 	);
+
+	const priceChange = $derived(toPercent(valueChange(p1, p2)));
+	const quantityChange = $derived(toPercent(valueChange(q1, q2)));
 </script>
 
 <div class="flex h-full w-lg items-center justify-center overflow-auto rounded-xl bg-base-200 p-4">
@@ -52,7 +63,12 @@
 					<div>
 						<h3>initial revenue: {initialRevenue}</h3>
 						<h3>final revenue: {finalRevenue}</h3>
-						<h3>revenue change: {revenueChange}%</h3>
+						<h3>%∆R: {revenueChange}</h3>
+					</div>
+					<Separator label="% change" />
+					<div>
+						<h3>%∆P: {priceChange}</h3>
+						<h3>%∆Q: {quantityChange}</h3>
 					</div>
 				</div>
 			{:else}
