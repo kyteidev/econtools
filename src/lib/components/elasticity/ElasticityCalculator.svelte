@@ -11,7 +11,7 @@
 	};
 	let currentType = $state('');
 
-	const methods = ['midpoint', 'simple percentage']; // TODO: add more methods
+	const methods = ['midpoint', 'simple percentage', 'from % change']; // TODO: add more methods
 	let currentMethod = $state('');
 
 	// values
@@ -19,6 +19,9 @@
 	let initialQuantity = $state('');
 	let finalPrice = $state('');
 	let finalQuantity = $state('');
+
+	let initialChangeX = $state('');
+	let initialChangeQ = $state('');
 
 	// options
 	let showSteps = $state(true);
@@ -38,6 +41,8 @@
 		bind:initialQuantity
 		bind:finalPrice
 		bind:finalQuantity
+		bind:initialChangeX
+		bind:initialChangeQ
 		bind:showSteps
 		bind:showRevenue
 		bind:showMagnitude
@@ -50,6 +55,8 @@
 		{initialQuantity}
 		{finalPrice}
 		{finalQuantity}
+		{initialChangeX}
+		{initialChangeQ}
 		{showSteps}
 		{showRevenue}
 		{showMagnitude}

@@ -18,6 +18,8 @@
 		initialQuantity: string;
 		finalPrice: string;
 		finalQuantity: string;
+		initialChangeX: string;
+		initialChangeQ: string;
 		showSteps: boolean;
 		showRevenue: boolean;
 		showMagnitude: boolean;
@@ -33,6 +35,8 @@
 		initialQuantity,
 		finalPrice,
 		finalQuantity,
+		initialChangeX,
+		initialChangeQ,
 		showSteps,
 		showRevenue,
 		showMagnitude
@@ -42,19 +46,46 @@
 		showMagnitude && (currentType === 'demand' || currentType === 'supply')
 	);
 
-	const inputs = $derived([initialPrice, finalPrice, initialQuantity, finalQuantity]);
-	const [p1, p2, q1, q2] = $derived(inputs.map(Number));
+	const isPercentMethod = $derived(currentMethod === 'from % change');
+	const inputs = $derived(
+		isPercentMethod
+			? [initialChangeX, initialChangeQ]
+			: [initialPrice, finalPrice, initialQuantity, finalQuantity]
+	);
+	const [p1, p2, q1, q2] = $derived(
+		[initialPrice, finalPrice, initialQuantity, finalQuantity].map(Number)
+	);
+
+	const valueChange = $derived(
+		currentMethod === 'midpoint' ? midpointValueChange : percentageValueChange
+	);
+	const dp = $derived(isPercentMethod ? Number(initialChangeX) / 100 : valueChange(p1, p2));
+	const dq = $derived(isPercentMethod ? Number(initialChangeQ) / 100 : valueChange(q1, q2));
+
 	const result: ElasticityResult = $derived.by(() => {
 		if (inputs.some((value: string) => value === '')) {
 			return { ok: false, reason: 'enter values to calculate' };
 		}
-		if (currentType === 'demand' && ((p1 > p2 && q1 > q2) || (p1 < p2 && q1 < q2))) {
+
+		const changeDirection = isPercentMethod ? dp * dq : (p2 - p1) * (q2 - q1);
+		if (currentType === 'demand' && changeDirection > 0) {
 			return { ok: false, reason: "inputs don't follow law of demand" };
 		}
-		if (currentType === 'supply' && ((p1 > p2 && q1 < q2) || (p1 < p2 && q1 > q2))) {
+		if (currentType === 'supply' && changeDirection < 0) {
 			return { ok: false, reason: "inputs don't follow law of supply" };
 		}
-		return elasticity(p1, p2, q1, q2, currentType, currentMethod);
+
+		if (!isPercentMethod) {
+			return elasticity(p1, p2, q1, q2, currentType, currentMethod);
+		} else if (dp === 0) {
+			if ((currentType === 'demand' || currentType === 'supply') && dq !== 0) {
+				return { ok: true, value: Infinity };
+			} else {
+				return { ok: false, reason: 'division by zero' };
+			}
+		} else {
+			return { ok: true, value: dq / dp || 0 };
+		}
 	});
 
 	const initialRevenue = $derived((Number(initialPrice) * Number(initialQuantity)).toFixed(2));
@@ -62,12 +93,6 @@
 	const revenueChange = $derived(
 		p1 * q1 === 0 ? 'undefined' : toPercent((p2 * q2 - p1 * q1) / (p1 * q1))
 	);
-
-	const valueChange = $derived(
-		currentMethod === 'midpoint' ? midpointValueChange : percentageValueChange
-	);
-	const dp = $derived(valueChange(p1, p2));
-	const dq = $derived(valueChange(q1, q2));
 
 	const priceChange = $derived(toPercent(dp));
 	const quantityChange = $derived(toPercent(dq));
@@ -95,6 +120,12 @@
 				? `(${initialQuantity} + ${finalQuantity}) / 2`
 				: initialQuantity;
 
+		if (isPercentMethod) {
+			return [
+				String.raw`\text{${label}} = \frac{\%\Delta Q}{\%\Delta ${x}} = \frac{${toPercentLatex(dq)}}{${toPercentLatex(dp)}} = ${value}${magnitude}`
+			];
+		}
+
 		return [
 			String.raw`\%\Delta ${x} = \frac{${finalPrice} - ${initialPrice}}{${xBase}} = ${toPercentLatex(dp)}`,
 			String.raw`\%\Delta Q = \frac{${finalQuantity} - ${initialQuantity}}{${qBase}} = ${toPercentLatex(dq)}`,
@@ -103,7 +134,7 @@
 	});
 </script>
 
-<div class="flex min-h-96 w-full max-w-lg min-w-0 rounded-xl bg-base-200 p-4 lg:flex-1">
+<div class="flex min-h-96 w-full max-w-xl min-w-0 rounded-xl bg-base-200 p-4 lg:flex-1">
 	{#if !currentMethod}
 		<div class="flex w-full items-center justify-center">
 			<p class="text-2xl">select a method to continue</p>
@@ -117,7 +148,7 @@
 			<p class="text-2xl text-error">error: invalid number</p>
 		</div>
 	{:else}
-		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
+		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage' || isPercentMethod}
 			{#if result.ok}
 				<div class="flex w-full min-w-0 flex-col text-2xl">
 					<div>
@@ -127,7 +158,7 @@
 						</h3>
 						<p class="text-base opacity-50">{classifyElasticity(currentType, result.value)}</p>
 					</div>
-					{#if showRevenue && currentType === 'demand'}
+					{#if showRevenue && currentType === 'demand' && !isPercentMethod}
 						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
 							<Separator label="revenue" />
 							<div class="mt-4">
@@ -137,17 +168,19 @@
 							</div>
 						</div>
 					{/if}
-					<div class="mt-4">
-						<Separator label="% change" />
-					</div>
-					<div class="mt-4">
-						<h3>%∆{xSymbol.replace('_', '')}: {priceChange}</h3>
-						<h3>%∆Q: {quantityChange}</h3>
-					</div>
+					{#if !isPercentMethod}
+						<div class="mt-4">
+							<Separator label="% change" />
+						</div>
+						<div class="mt-4">
+							<h3>%∆{xSymbol.replace('_', '')}: {priceChange}</h3>
+							<h3>%∆Q: {quantityChange}</h3>
+						</div>
+					{/if}
 					{#if showSteps}
 						<div class="mt-4 flex shrink-0 flex-col" transition:slide={{ duration: 200 }}>
 							<Separator label="steps" />
-							{#each steps as step (step)}
+							{#each steps as step, i (i)}
 								<div
 									class="shrink-0 overflow-x-auto overflow-y-hidden text-lg"
 									{@attach renderLatex(step)}

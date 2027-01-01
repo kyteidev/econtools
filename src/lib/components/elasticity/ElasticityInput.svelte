@@ -18,6 +18,9 @@
 		finalPrice: string;
 		finalQuantity: string;
 
+		initialChangeX: string;
+		initialChangeQ: string;
+
 		// options
 		showSteps: boolean;
 		showRevenue: boolean;
@@ -36,6 +39,9 @@
 		initialQuantity = $bindable(),
 		finalPrice = $bindable(),
 		finalQuantity = $bindable(),
+
+		initialChangeX = $bindable(),
+		initialChangeQ = $bindable(),
 
 		// options
 		showSteps = $bindable(),
@@ -95,7 +101,7 @@
 </script>
 
 <div
-	class="flex min-h-96 w-full max-w-lg min-w-0 flex-col gap-4 rounded-xl bg-base-200 p-4 lg:sticky lg:top-6 lg:flex-1"
+	class="flex min-h-96 w-full max-w-xl min-w-0 flex-col gap-4 rounded-xl bg-base-200 p-4 lg:sticky lg:top-6 lg:flex-1"
 >
 	<h3 class="text-3xl">elasticity calculator</h3>
 	<div class="flex w-full gap-2">
@@ -116,23 +122,52 @@
 	</div>
 
 	<Separator />
-	{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
-		<div class="grid w-full grid-cols-2 gap-4">
-			{#each midpointFields as { label, get, set }, index (index)}
+	{#if currentMethod && currentType}
+		{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
+			<div class="grid w-full grid-cols-2 gap-4">
+				{#each midpointFields as { label, get, set }, index (index)}
+					<div class="flex flex-col gap-2">
+						<p class="ml-2">{label}</p>
+						<Input
+							name={label}
+							placeholder="0"
+							size="w-full h-8"
+							color="base-100"
+							pattern="(\d+(\.\d*)?|\.\d+)"
+							errorMessage="please enter a valid number"
+							bind:value={get, set}
+						/>
+					</div>
+				{/each}
+			</div>
+		{:else if currentMethod === 'from % change'}
+			<div class="grid w-full grid-cols-2 gap-4">
 				<div class="flex flex-col gap-2">
-					<p class="ml-2">{label}</p>
+					<p class="ml-2">{`% change in ${xLabel}`}</p>
 					<Input
-						name={label}
+						name={`% change in ${xLabel}`}
 						placeholder="0"
 						size="w-full h-8"
 						color="base-100"
-						pattern="(\d+(\.\d*)?|\.\d+)"
+						pattern="-?(\d+(\.\d*)?|\.\d+)"
 						errorMessage="please enter a valid number"
-						bind:value={get, set}
+						bind:value={initialChangeX}
 					/>
 				</div>
-			{/each}
-		</div>
+				<div class="flex flex-col gap-2">
+					<p class="ml-2">{`% change in ${qLabel}`}</p>
+					<Input
+						name={`% change in ${qLabel}`}
+						placeholder="0"
+						size="w-full h-8"
+						color="base-100"
+						pattern="-?(\d+(\.\d*)?|\.\d+)"
+						errorMessage="please enter a valid number"
+						bind:value={initialChangeQ}
+					/>
+				</div>
+			</div>
+		{/if}
 		<Separator label="options" />
 		<div class="grid w-full grid-cols-2 gap-4">
 			<Switch
@@ -141,7 +176,7 @@
 				color="bg-base-100 hover:bg-base-50"
 				bind:checked={showSteps}
 			/>
-			{#if currentType === 'demand'}
+			{#if currentType === 'demand' && currentMethod !== 'from % change'}
 				<div class="flex" transition:fade={{ duration: 200 }}>
 					<Switch
 						title="Toggle revenue"
