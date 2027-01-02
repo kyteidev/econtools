@@ -20,6 +20,8 @@
 		formatPercent,
 		formatPercentTex,
 		numberPattern,
+		product,
+		quotient,
 		texNumber
 	} from '#lib/scripts/format.ts';
 
@@ -155,7 +157,9 @@
 	const initialRevenue = $derived(formatNumber(p1 * q1));
 	const finalRevenue = $derived(formatNumber(p2 * q2));
 	const revenueChange = $derived(
-		p1 * q1 === 0 ? 'undefined' : formatPercent(difference(p2 * q2, p1 * q1) / (p1 * q1))
+		p1 * q1 === 0
+			? 'undefined'
+			: formatPercent(quotient(difference(product(p2, q2), product(p1, q1)), product(p1, q1)))
 	);
 
 	const priceChange = $derived(formatPercent(dp));

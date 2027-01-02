@@ -1,5 +1,7 @@
 // javascript floating point math is just weird
 
+import Decimal from 'decimal.js';
+
 export const numberPattern = String.raw`(\d+(\.\d*)?|\.\d+)([eE](\+|-)?\d+)?`;
 
 export const toInputString = (value: number) => {
@@ -10,16 +12,20 @@ export const clean = (value: number, digits = 12) => {
 	return Number(value.toPrecision(digits));
 };
 
-export const difference = (a: number, b: number) => {
-	if (!(Number.isFinite(a) && Number.isFinite(b))) {
-		return Infinity;
-	}
+export const sum = (a: number, b: number) => {
+	return new Decimal(a).plus(b).toNumber();
+};
 
-	if (Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b))) {
-		return 0;
-	} else {
-		return a - b;
-	}
+export const difference = (a: number, b: number) => {
+	return new Decimal(a).minus(b).toNumber();
+};
+
+export const product = (a: number, b: number) => {
+	return new Decimal(a).times(b).toNumber();
+};
+
+export const quotient = (a: number, b: number) => {
+	return new Decimal(a).div(b).toNumber();
 };
 
 export const formatNumber = (value: number) => {

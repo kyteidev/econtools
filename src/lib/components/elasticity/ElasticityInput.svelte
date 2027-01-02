@@ -4,7 +4,7 @@
 	import Switch from '../ui/Switch.svelte';
 	import { xSymbol } from '#lib/scripts/elasticity.ts';
 	import ElasticityInputField from './ElasticityInputField.svelte';
-	import { difference, toInputString } from '#lib/scripts/format.ts';
+	import { difference, product, quotient, sum, toInputString } from '#lib/scripts/format.ts';
 	import Button from '../ui/Button.svelte';
 
 	type Props = {
@@ -138,16 +138,16 @@
 
 		switch (updateTarget) {
 			case 'price':
-				initialPrice = toInputString(difference(q, a) / b);
+				initialPrice = toInputString(quotient(difference(q, a), b));
 				break;
 			case 'quantity':
-				initialQuantity = toInputString(a + b * x);
+				initialQuantity = toInputString(sum(a, product(b, x)));
 				break;
 			case 'intercept':
-				intercept = toInputString(difference(q, b * x));
+				intercept = toInputString(difference(q, product(b, x)));
 				break;
 			case 'slope':
-				slope = toInputString(difference(q, a) / x);
+				slope = toInputString(quotient(difference(q, a), x));
 				break;
 		}
 	};

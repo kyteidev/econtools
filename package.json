@@ -49,6 +49,7 @@
 	"dependencies": {
 		"@tabler/icons-svelte": "^3.62.0",
 		"@types/katex": "^0.16.8",
+		"decimal.js": "^10.6.0",
 		"katex": "^0.19.8"
 	}
 }
