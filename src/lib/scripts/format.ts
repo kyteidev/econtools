@@ -11,6 +11,10 @@ export const clean = (value: number, digits = 12) => {
 };
 
 export const difference = (a: number, b: number) => {
+	if (!(Number.isFinite(a) && Number.isFinite(b))) {
+		return Infinity;
+	}
+
 	if (Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b))) {
 		return 0;
 	} else {
@@ -21,6 +25,8 @@ export const difference = (a: number, b: number) => {
 export const formatNumber = (value: number) => {
 	if (value === Infinity) {
 		return '∞';
+	} else if (value === -Infinity) {
+		return '-∞';
 	}
 
 	const cleanedValue = clean(value);
