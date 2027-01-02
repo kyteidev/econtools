@@ -92,25 +92,32 @@
 			return { ok: false, reason: 'enter values to calculate' };
 		}
 
-		const isDecimal = new RegExp(`^-?${numberPattern}$`);
-		if (inputs.some((value: string) => !isDecimal.test(value) || !Number.isFinite(Number(value)))) {
+		const isValid = new RegExp(`^-?${numberPattern}$`);
+		if (inputs.some((value: string) => !isValid.test(value) || !Number.isFinite(Number(value)))) {
 			return { ok: false, reason: 'invalid number' };
 		}
 
-		if (currentMethod === 'midpoint' || currentMethod === 'simple percentage') {
-			if (inputs.some((value: string) => Number(value) < 0)) {
-				return { ok: false, reason: 'inputs must be positive' };
-			}
-		} else if (currentMethod === 'point elasticity') {
-			if (Number(initialPrice) < 0 || Number(initialQuantity) < 0) {
-				return { ok: false, reason: 'price and quantity must be positive' };
-			}
-		} else if (currentMethod === 'from % change') {
-			if (Number(initialChangeX) < -100 || Number(initialChangeQ) < -100) {
-				return { ok: false, reason: '% change cannot be bellow -100%' };
-			}
+		switch (currentMethod) {
+			case 'midpoint':
+			case 'simple percentage':
+				if (inputs.some((value: string) => Number(value) < 0)) {
+					return { ok: false, reason: 'inputs must be positive' };
+				}
+				break;
+			case 'from % change':
+				if (Number(initialChangeX) < -100 || Number(initialChangeQ) < -100) {
+					return { ok: false, reason: '% change cannot be bellow -100%' };
+				}
+				break;
+			case 'point elasticity':
+				if (Number(initialPrice) < 0 || Number(initialQuantity) < 0) {
+					return { ok: false, reason: 'price and quantity must be positive' };
+				}
+				break;
 		}
 
+		// keep this switch case separate from the one above for readability and stuff idk
+		// or maybe i could combine them... eh probably better to separate logic
 		let changeDirection = 0;
 		switch (currentMethod) {
 			case 'midpoint':
