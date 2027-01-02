@@ -46,7 +46,7 @@
 	};
 
 	$effect(() => {
-		value = value;
+		void value;
 		if (error) {
 			validate(inputElement);
 		}
