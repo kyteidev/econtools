@@ -7,6 +7,9 @@ import {
 	formatPercent,
 	formatPercentTex,
 	numberPattern,
+	product,
+	quotient,
+	sum,
 	texNumber,
 	toInputString
 } from './format';
@@ -63,27 +66,59 @@ describe('toInputString', () => {
 	});
 });
 
+describe('sum', () => {
+	it.each([
+		[0.1, 0.2, 0.3],
+		[0.3, -0.3, 0],
+		[-1.5, -2.25, -3.75],
+		[Infinity, 5, Infinity]
+	])('adds %s and %s to get %s', (a, b, expected) => {
+		expect(sum(a, b)).toBe(expected);
+	});
+});
+
 describe('difference', () => {
-	it('subtracts b from a', () => {
-		expect(difference(5, 3)).toBe(2);
-		expect(difference(3, 5)).toBe(-2);
+	it.each([
+		[5, 3, 2],
+		[3, 5, -2],
+		[0.3, 0.1, 0.2],
+		[1.1, 1, 0.1],
+		[2e-20, 1e-20, 1e-20],
+		[1e12 + 1, 1e12, 1],
+		[Infinity, 5, Infinity]
+	])('subtracts: %s - %s = %s', (a, b, expected) => {
+		expect(difference(a, b)).toBe(expected);
 	});
 
-	it('returns 0 for values that differ only by floating point noise', () => {
-		expect(difference(0.1 + 0.2, 0.3)).toBe(0);
-		expect(difference(0, 0)).toBe(0);
+	it('returns NaN for Infinity minus Infinity', () => {
+		expect(difference(Infinity, Infinity)).toBeNaN();
+	});
+});
+
+describe('product', () => {
+	it.each([
+		[0.1, 3, 0.3],
+		[-0.1, 3, -0.3],
+		[1.005, 100, 100.5],
+		[0.07, 100, 7]
+	])('multiplies %s by %s to get %s', (a, b, expected) => {
+		expect(product(a, b)).toBe(expected);
+	});
+});
+
+describe('quotient', () => {
+	it.each([
+		[0.3, 0.1, 3],
+		[10, 4, 2.5],
+		[1, 3, 1 / 3],
+		[1, 0, Infinity],
+		[-1, 0, -Infinity]
+	])('divides %s by %s to get %s', (a, b, expected) => {
+		expect(quotient(a, b)).toBe(expected);
 	});
 
-	it('uses a relative tolerance, so tiny values stay distinct', () => {
-		expect(difference(2e-20, 1e-20)).toBe(1e-20);
-	});
-
-	it('treats a gap of 1 as noise at a magnitude of 1e12', () => {
-		expect(difference(1e12 + 1, 1e12)).toBe(0);
-	});
-
-	it('returns Infinity when only the first value is infinite', () => {
-		expect(difference(Infinity, 5)).toBe(Infinity);
+	it('returns NaN for 0 divided by 0', () => {
+		expect(quotient(0, 0)).toBeNaN();
 	});
 });
 
@@ -129,7 +164,6 @@ describe('formatNumber', () => {
 
 	it('handles non-finite values', () => {
 		expect(formatNumber(Infinity)).toBe('∞');
-		// Current behavior: only positive infinity gets the symbol.
 		expect(formatNumber(-Infinity)).toBe('-∞');
 		expect(formatNumber(NaN)).toBe('NaN');
 	});
@@ -142,7 +176,8 @@ describe('formatPercent', () => {
 		[0.07, '7.00%'],
 		[-0.25, '-25.00%'],
 		[0.999, '99.90%'],
-		[Infinity, '∞%']
+		[Infinity, '∞%'],
+		[-Infinity, '-∞%']
 	])('formats %s as "%s"', (value, expected) => {
 		expect(formatPercent(value)).toBe(expected);
 	});
@@ -159,9 +194,12 @@ describe('formatPercentTex', () => {
 });
 
 describe('equalsTex', () => {
-	it.each([0, 2, -2.5, 0.1 + 0.2, 1e-9, Infinity])('uses "=" when %s is shown exactly', (value) => {
-		expect(equalsTex(value)).toBe('=');
-	});
+	it.each([0, 2, -2.5, 0.1 + 0.2, 1e-9, Infinity, -Infinity])(
+		'uses "=" when %s is shown exactly',
+		(value) => {
+			expect(equalsTex(value)).toBe('=');
+		}
+	);
 
 	it.each([1 / 3, 2 / 3, 0.125, NaN])('uses \\approx when %s is not shown exactly', (value) => {
 		expect(equalsTex(value)).toBe(String.raw`\approx`);

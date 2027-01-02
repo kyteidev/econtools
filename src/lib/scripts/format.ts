@@ -60,7 +60,7 @@ export const formatPercentTex = (value: number) => {
 };
 
 export const equalsTex = (value: number) => {
-	if (value === Infinity || Number(formatNumber(value)) === clean(value)) {
+	if (Math.abs(value) === Infinity || Number(formatNumber(value)) === clean(value)) {
 		return '=';
 	} else {
 		return String.raw`\approx`;
