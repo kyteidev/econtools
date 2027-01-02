@@ -86,7 +86,7 @@
 		if (inputSource === 'intercept') {
 			slope = toInputString(difference(q, Number(intercept)) / x);
 		} else {
-			intercept = toInputString(difference(q, Number(slope)) * x);
+			intercept = toInputString(difference(q, Number(slope) * x));
 		}
 	});
 
