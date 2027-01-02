@@ -186,9 +186,15 @@
 				<!-- inputs -->
 				{#if currentMethod === 'midpoint' || currentMethod === 'simple percentage'}
 					<div class="grid w-full grid-cols-2 gap-4">
-						<ElasticityInputField label="initial {xLabel}" bind:value={initialPrice} />
+						<ElasticityInputField
+							label="initial {xLabel}"
+							bind:value={() => initialPrice, (value) => updateField('price', value)}
+						/>
 						<ElasticityInputField label="final {xLabel}" bind:value={finalPrice} />
-						<ElasticityInputField label="initial {qLabel}" bind:value={initialQuantity} />
+						<ElasticityInputField
+							label="initial {qLabel}"
+							bind:value={() => initialQuantity, (value) => updateField('quantity', value)}
+						/>
 						<ElasticityInputField label="final {qLabel}" bind:value={finalQuantity} />
 					</div>
 				{:else if currentMethod === 'from % change'}
