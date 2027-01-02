@@ -106,7 +106,7 @@
 				break;
 			case 'from % change':
 				if (Number(initialChangeX) < -100 || Number(initialChangeQ) < -100) {
-					return { ok: false, reason: '% change cannot be bellow -100%' };
+					return { ok: false, reason: '% change cannot be below -100%' };
 				}
 				break;
 			case 'point elasticity':

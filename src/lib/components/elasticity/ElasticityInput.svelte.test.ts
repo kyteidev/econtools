@@ -24,7 +24,9 @@ const setup = async (overrides = {}) => {
 	});
 };
 
-const field = (label: string) => page.getByLabelText(label, { exact: true });
+// ElasticityInputField names each input after its label
+const find = (label: string) => document.querySelector<HTMLInputElement>(`input[name="${label}"]`);
+const field = (label: string) => page.elementLocator(find(label)!);
 const text = (value: string) => page.getByText(value, { exact: true });
 
 describe('input labels', () => {
@@ -36,15 +38,15 @@ describe('input labels', () => {
 	])('names the %s fields', async (currentType, x, q) => {
 		await setup({ currentType });
 		for (const label of [`initial ${x}`, `final ${x}`, `initial ${q}`, `final ${q}`]) {
-			await expect.element(field(label)).toBeInTheDocument();
+			expect(find(label)).not.toBeNull();
 		}
 	});
 
 	it('shows two fields for the % change method', async () => {
 		await setup({ currentMethod: 'from % change' });
-		await expect.element(field('% change in price')).toBeInTheDocument();
-		await expect.element(field('% change in quantity')).toBeInTheDocument();
-		await expect.element(field('initial price')).not.toBeInTheDocument();
+		expect(find('% change in price')).not.toBeNull();
+		expect(find('% change in quantity')).not.toBeNull();
+		expect(find('initial price')).toBeNull();
 	});
 
 	it.each([

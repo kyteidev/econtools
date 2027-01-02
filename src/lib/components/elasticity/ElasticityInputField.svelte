@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { numberPattern } from '#lib/scripts/format.ts';
 	import Input from '../ui/Input.svelte';
 
 	type Props = {
@@ -17,7 +18,7 @@
 		placeholder="0"
 		size="w-full h-8"
 		color="base-100"
-		pattern={(allowNegative ? '-?' : '') + String.raw`(\d+(\.\d*)?|\.\d+)`}
+		pattern={(allowNegative ? '-?' : '') + numberPattern}
 		errorMessage="please enter a valid number"
 		bind:value
 	/>
