@@ -190,7 +190,7 @@
 			case 'simple percentage':
 				return [
 					String.raw`\%\Delta ${x} = \frac{${p2} - ${p1}}{${xBase}} ${equalsTex(dp * 100)} ${formatPercentTex(dp)}`,
-					String.raw`\%\Delta Q = \frac{${p2} - ${p1}}{${qBase}} ${equalsTex(dq * 100)} ${formatPercentTex(dq)}`,
+					String.raw`\%\Delta Q = \frac{${q2} - ${q1}}{${qBase}} ${equalsTex(dq * 100)} ${formatPercentTex(dq)}`,
 					ratioStep
 				];
 			case 'from % change':
