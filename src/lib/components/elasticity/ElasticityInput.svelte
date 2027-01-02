@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { fade } from 'svelte/transition';
 	import Dropdown from '../ui/Dropdown.svelte';
 	import Separator from '../ui/Separator.svelte';
 	import Switch from '../ui/Switch.svelte';
@@ -187,7 +186,7 @@
 						bind:checked={showSteps}
 					/>
 					{#if currentType === 'demand' && (currentMethod === 'midpoint' || currentMethod === 'simple percentage')}
-						<div class="flex" transition:fade={{ duration: 200 }}>
+						<div class="flex">
 							<Switch
 								title="Toggle revenue"
 								label="show revenue"
@@ -197,7 +196,7 @@
 						</div>
 					{/if}
 					{#if currentType === 'demand' || currentType === 'supply'}
-						<div class="flex" transition:fade={{ duration: 200 }}>
+						<div class="flex">
 							<Switch
 								title="Toggle absolute value"
 								label="absolute value"
