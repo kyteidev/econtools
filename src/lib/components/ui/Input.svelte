@@ -26,6 +26,7 @@
 	}: Props = $props();
 
 	let error = $state('');
+	let inputElement: HTMLInputElement;
 
 	const validate = (input: HTMLInputElement) => {
 		if (input.validity.valid) {
@@ -43,10 +44,18 @@
 		const input = e.currentTarget;
 		validate(input);
 	};
+
+	$effect(() => {
+		value = value;
+		if (error) {
+			validate(inputElement);
+		}
+	});
 </script>
 
 <div class="flex flex-col gap-1">
 	<input
+		bind:this={inputElement}
 		{name}
 		{placeholder}
 		title={name}
@@ -58,11 +67,6 @@
 		{required}
 		aria-invalid={error ? 'true' : undefined}
 		onblur={(e) => validate(e.currentTarget)}
-		oninput={(e) => {
-			if (error) {
-				validate(e.currentTarget);
-			}
-		}}
 		{oninvalid}
 		class="transition-base rounded-xl border border-transparent p-2 focus:outline-0 focus-visible:ring-2 focus-visible:ring-content aria-invalid:border-error aria-invalid:ring-error {size} {color}"
 	/>
