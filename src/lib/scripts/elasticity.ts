@@ -49,6 +49,14 @@ export const elasticity = (
 		}
 	}
 
+	if (
+		[p1, p2, q1, q2].some((value) => {
+			return !Number.isFinite(value);
+		})
+	) {
+		return { ok: false, reason: 'inputs must be finite' };
+	}
+
 	if (p1 === p2) {
 		if ((type === 'demand' || type === 'supply') && q1 !== q2) {
 			return { ok: true, value: Infinity };
@@ -64,6 +72,14 @@ export const elasticity = (
 };
 
 export const elasticityPercent = (dp: number, dq: number, currentType: string): Result => {
+	if (
+		[dp, dq].some((value) => {
+			return !Number.isFinite(value);
+		})
+	) {
+		return { ok: false, reason: 'inputs must be finite' };
+	}
+
 	if (dp === 0) {
 		if ((currentType === 'demand' || currentType === 'supply') && dq !== 0) {
 			return { ok: true, value: Infinity };
