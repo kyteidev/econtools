@@ -90,19 +90,67 @@
 	};
 
 	// for point elasticity method; auto update intercept/slope as only one is required for calculation
-	let inputSource = $state<'intercept' | 'slope'>('intercept');
-	$effect(() => {
-		if (currentMethod !== 'point elasticity') return;
+	let inputHistory = ['slope', 'intercept', 'quantity', 'price'];
+	const updateField = (field: string, value: string) => {
+		switch (field) {
+			case 'price':
+				initialPrice = value;
+				break;
+			case 'quantity':
+				initialQuantity = value;
+				break;
+			case 'intercept':
+				intercept = value;
+				break;
+			case 'slope':
+				slope = value;
+		}
+
+		inputHistory = inputHistory.filter((value) => value !== field);
+		inputHistory.push(field);
+
+		// make sure at least three input fields have a value
+		const values: Record<string, string> = {
+			price: initialPrice,
+			quantity: initialQuantity,
+			intercept,
+			slope
+		};
+
+		const emptyFields = inputHistory.filter((field) => values[field] === '');
+		if (emptyFields.length >= 2) return;
+
+		const updateTarget = emptyFields.length > 0 ? emptyFields[0] : inputHistory[0];
+
+		if (updateTarget === field) return;
 
 		const x = Number(initialPrice);
 		const q = Number(initialQuantity);
+		const a = Number(intercept);
+		const b = Number(slope);
 
-		if (inputSource === 'intercept') {
-			slope = toInputString(difference(q, Number(intercept)) / x);
-		} else {
-			intercept = toInputString(difference(q, Number(slope) * x));
+		// make sure input is a number before calculating other fields
+		// basically dont do anything when user inputs a partial number, like only having - or something
+		if ([x, q, a, b].some((value) => !Number.isFinite(value))) return;
+
+		inputHistory = inputHistory.filter((value) => value !== updateTarget);
+		inputHistory.splice(0, 0, updateTarget);
+
+		switch (updateTarget) {
+			case 'price':
+				initialPrice = toInputString(difference(q, a) / b);
+				break;
+			case 'quantity':
+				initialQuantity = toInputString(a + b * x);
+				break;
+			case 'intercept':
+				intercept = toInputString(difference(q, b * x));
+				break;
+			case 'slope':
+				slope = toInputString(difference(q, a) / x);
+				break;
 		}
-	});
+	};
 
 	let bodyHeight = $state(0);
 </script>
@@ -159,29 +207,23 @@
 				{:else if currentMethod === 'point elasticity'}
 					<div class="flex flex-col gap-2">
 						<div class="grid w-full grid-cols-2 gap-4">
-							<ElasticityInputField label={`${xLabel}`} bind:value={initialPrice} />
-							<ElasticityInputField label={`${qLabel}`} bind:value={initialQuantity} />
+							<ElasticityInputField
+								label={`${xLabel}`}
+								bind:value={() => initialPrice, (value) => updateField('price', value)}
+							/>
+							<ElasticityInputField
+								label={`${qLabel}`}
+								bind:value={() => initialQuantity, (value) => updateField('quantity', value)}
+							/>
 							<ElasticityInputField
 								label="a (intercept)"
 								allowNegative
-								bind:value={
-									() => intercept,
-									(value) => {
-										inputSource = 'intercept';
-										intercept = value;
-									}
-								}
+								bind:value={() => intercept, (value) => updateField('intercept', value)}
 							/>
 							<ElasticityInputField
 								label="b (slope)"
 								allowNegative
-								bind:value={
-									() => slope,
-									(value) => {
-										inputSource = 'slope';
-										slope = value;
-									}
-								}
+								bind:value={() => slope, (value) => updateField('slope', value)}
 							/>
 						</div>
 						<p class="ml-2 text-sm opacity-50">
