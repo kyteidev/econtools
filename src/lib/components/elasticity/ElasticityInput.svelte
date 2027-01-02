@@ -5,6 +5,7 @@
 	import { xSymbol } from '#lib/scripts/elasticity.ts';
 	import ElasticityInputField from './ElasticityInputField.svelte';
 	import { difference, toInputString } from '#lib/scripts/format.ts';
+	import Button from '../ui/Button.svelte';
 
 	type Props = {
 		currentType: string;
@@ -74,6 +75,19 @@
 			return 'quantity';
 		}
 	});
+
+	const clearInputs = () => {
+		initialPrice = '';
+		initialQuantity = '';
+		finalPrice = '';
+		finalQuantity = '';
+
+		initialChangeX = '';
+		initialChangeQ = '';
+
+		slope = '';
+		intercept = '';
+	};
 
 	// for point elasticity method; auto update intercept/slope as only one is required for calculation
 	let inputSource = $state<'intercept' | 'slope'>('intercept');
@@ -175,6 +189,14 @@
 						</p>
 					</div>
 				{/if}
+
+				<Button
+					text="Clear"
+					title="Clear inputs"
+					color="base-100"
+					classes="w-24"
+					action={clearInputs}
+				/>
 
 				<!-- options -->
 				<Separator label="options" />
